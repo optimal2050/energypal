@@ -66,6 +66,16 @@ orders:
     _order: [FossilCoal, FossilOil, FossilGas, Nuclear, Other, Bioenergy,
              Hydro, Geothermal, Wind, Solar]
 
+  firmness:
+    _note: >
+      Presentation only. Groups by how output is set, for drawing a generation
+      stack from the bottom: fixed (must-run, flat), then firm (dispatchable on
+      demand), then variable (weather-driven). Not an operational ranking; a
+      carrier holds plants of more than one kind.
+    _source: "Conventional baseload / dispatchable / variable grouping; indicative only"
+    _order: [Nuclear, Geothermal, FossilCoal, Bioenergy, Hydro, FossilGas,
+             FossilOil, Storage, Wind, Solar]
+
 # Numeric properties. Provenance is declared once here; values sit on the
 # entries below as `_carbon_intensity:`.
 properties:
@@ -266,7 +276,10 @@ colors:
       _aliases: [hydrogen, h2, green hydrogen, blue hydrogen, grey hydrogen,
                  pink hydrogen, turquoise hydrogen]
       subtypes:
-        GreenHydrogen: "#00B5E2"
+        # The one subtype whose NAME is a colour: unlike SolarPV or Onshore, it
+        # cannot inherit the family cyan without contradicting itself, and this
+        # set exists to tell the production routes apart.
+        GreenHydrogen: "#00C389"
         BlueHydrogen: "#0099C4"
         GreyHydrogen: "#7F9FAA"
         PinkHydrogen: "#C26FBF"

@@ -1,3 +1,26 @@
+# energypal (development version)
+
+* New `pypsa` palette: the PyPSA-Eur carrier colours (onwind, offwind-ac/dc/float,
+  solar, solar-hsat, CCGT, ...) reproduced from the workflow's plotting
+  configuration, with a `dispatch` stacking order; extends the `carriers`
+  taxonomy.
+* New `combined_shades` and `combined_sources` palettes: one tree holding every
+  entry of the discrete palettes, with fuels and technologies nested beneath
+  their carrier and the demand sectors as a group. Children are shades of
+  their parent in the first and keep their published colours in the second.
+  `energypal_info()` lists them after the other palettes.
+* `energypal_match()`: where entry names differ only in case, a label written
+  exactly as one of them matches that one.
+* New `energypal_scale()` returns a palette's hierarchy, with its aliases, as a
+  `NestedScale` of the nestedscales package (optional, in Suggests).
+* `energypal_validate()` now checks continuous palettes: every stop must be a
+  hex colour, and declared `breaks` must be numeric, strictly increasing and
+  one fewer than the stops.
+* `energypal_table()` labels its `palette` column with the `energypal.palette`
+  option when no palette is named.
+* `energypal_spec()` prints its result on the first, uncached call.
+* The citation reports the installed version.
+
 # energypal 0.1.0
 
 First release.
@@ -42,7 +65,7 @@ First release.
 ## Ordering
 
 * Palettes declare named orderings — `carbon_intensity`, `dispatchability`,
-  `merit_order`, `renewability` — alongside computed ones (`alpha`, `hue`,
+  `merit_order`, `renewability`, `firmness` — alongside computed ones (`alpha`, `hue`,
   `lightness`, `chroma`). `energypal_orders()` lists them.
 * An ordering declared at carrier level covers the subtypes beneath it: an entry
   the sequence does not name sorts with its nearest named ancestor, so each
@@ -119,9 +142,7 @@ First release.
 * Three palettes were dropped for not earning their place: `iea` differed from
   `carriers` in **zero** carrier-level entries, because `carriers` was seeded
   from it; `fossil` and `renewable` differed in one each and only restyled
-  subtypes. They are kept, with the measurements, in `dev/references/`.
-* `dev/references/palette-licences.md` records the terms per source and is what
-  a contributor reads before adding a palette from a new one.
+  subtypes.
 
 ## Data
 

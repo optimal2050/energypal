@@ -31,7 +31,7 @@ palette holds.}
 \item{order}{How to sequence the colours. \code{NULL} or \code{"spec"} keeps file
 order; otherwise the name of an ordering declared in the palette
 (\code{"carbon_intensity"}, \code{"dispatchability"}, \code{"merit_order"},
-\code{"renewability"}), the name of a numeric property (sorted descending), one
+\code{"renewability"}, \code{"firmness"}), the name of a numeric property (sorted descending), one
 of the computed orderings \code{"alpha"}, \code{"hue"}, \code{"lightness"}, \code{"chroma"}, or
 an explicit character vector of entry names. See \code{\link[=energypal_orders]{energypal_orders()}}.
 
@@ -44,7 +44,7 @@ validated figures, and must not be used in calculations.}
 \item{include_groups}{Logical; include aggregate group entries such as
 \code{FossilFuels} (default \code{FALSE}).}
 
-\item{include_carriers}{Logical; include carrier or technology entries — the
+\item{include_carriers}{Logical; include carrier or technology entries, the
 main level of the palette (default \code{TRUE}).}
 
 \item{include_subtypes}{Logical; include subtype entries such as \code{Anthracite}
@@ -68,12 +68,12 @@ Returns a named vector of colours from a palette, in the style of
 \code{energypal_info()} lists what is available.
 }
 \details{
-By default you get the palette's main level only — the carriers or
-technologies themselves, 17 of them for \code{"carriers"}. The aggregate groups
+By default the result holds the main level of the palette only: the
+carriers or technologies, 17 of them for \code{"carriers"}. The aggregate groups
 above them (\code{FossilFuels}, \code{Renewable}) and the subtypes below
 (\code{Anthracite}, \code{Lignite}) are available through \code{include_groups} and
-\code{include_subtypes}, but are off by default because a plotting palette wants
-distinct colours, and adjacent subtypes are deliberately near-identical.
+\code{include_subtypes}. They are excluded by default because a plotting palette
+requires distinct colours, and adjacent subtypes are similar by design.
 
 Palettes are plain YAML files, so a project can supply its own via \verb{file =}
 or \code{\link[=energypal_register]{energypal_register()}} and use it everywhere a built-in name works.
@@ -85,7 +85,7 @@ energypal()
 # A published report's colours, same identifiers
 energypal("ipcc")
 
-# Brewer-style: just the first few
+# the first five colours
 energypal("eia", n = 5)
 
 # Readable names for legends

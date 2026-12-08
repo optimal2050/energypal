@@ -186,7 +186,8 @@
 #'   `"alpha"`, `"hue"`, `"lightness"`, `"chroma"`, or an explicit character
 #'   vector of entry names. See [energypal_orders()].
 #'
-#'   **Presentation only** — orderings arrange visuals and are not model inputs.
+#'   Orderings are for presentation only: they arrange visuals and are not
+#'   model inputs.
 #' @param direction `1` (default) or `-1` to reverse the chosen order.
 #' @return A data frame with columns `name`, `level`, `parent`, `color`, `type`,
 #'   `path`, `branch`, `label_short`, `label_long`, `aliases`, `label_default`
@@ -210,7 +211,11 @@
 energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
                             order = NULL, direction = 1) {
   path <- .palette_file(palette, file)
-  nm <- if (!is.null(file)) sub("\\.yml$", "", basename(path)) else (palette %||% "carriers")
+  nm <- if (!is.null(file)) {
+    sub("\\.yml$", "", basename(path))
+  } else {
+    palette %||% getOption("energypal.palette", "carriers")
+  }
   spec <- energypal_spec(palette = palette, file = file)
 
   if (.palette_type(spec) == "continuous") {
@@ -262,12 +267,12 @@ energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
 #' `RColorBrewer::brewer.pal()`. The first argument selects the palette by name;
 #' `energypal_info()` lists what is available.
 #'
-#' By default you get the palette's main level only — the carriers or
-#' technologies themselves, 17 of them for `"carriers"`. The aggregate groups
+#' By default the result holds the main level of the palette only: the
+#' carriers or technologies, 17 of them for `"carriers"`. The aggregate groups
 #' above them (`FossilFuels`, `Renewable`) and the subtypes below
 #' (`Anthracite`, `Lignite`) are available through `include_groups` and
-#' `include_subtypes`, but are off by default because a plotting palette wants
-#' distinct colours, and adjacent subtypes are deliberately near-identical.
+#' `include_subtypes`. They are excluded by default because a plotting palette
+#' requires distinct colours, and adjacent subtypes are similar by design.
 #'
 #' Palettes are plain YAML files, so a project can supply its own via `file =`
 #' or [energypal_register()] and use it everywhere a built-in name works.
@@ -280,14 +285,14 @@ energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
 #' @param file Path to a palette file, taking precedence over `palette`.
 #' @param include_groups Logical; include aggregate group entries such as
 #'   `FossilFuels` (default `FALSE`).
-#' @param include_carriers Logical; include carrier or technology entries — the
+#' @param include_carriers Logical; include carrier or technology entries, the
 #'   main level of the palette (default `TRUE`).
 #' @param include_subtypes Logical; include subtype entries such as `Anthracite`
 #'   (default `FALSE`).
 #' @param order How to sequence the colours. `NULL` or `"spec"` keeps file
 #'   order; otherwise the name of an ordering declared in the palette
 #'   (`"carbon_intensity"`, `"dispatchability"`, `"merit_order"`,
-#'   `"renewability"`), the name of a numeric property (sorted descending), one
+#'   `"renewability"`, `"firmness"`), the name of a numeric property (sorted descending), one
 #'   of the computed orderings `"alpha"`, `"hue"`, `"lightness"`, `"chroma"`, or
 #'   an explicit character vector of entry names. See [energypal_orders()].
 #'
@@ -310,7 +315,7 @@ energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
 #' # A published report's colours, same identifiers
 #' energypal("ipcc")
 #'
-#' # Brewer-style: just the first few
+#' # the first five colours
 #' energypal("eia", n = 5)
 #'
 #' # Readable names for legends

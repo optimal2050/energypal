@@ -20,7 +20,7 @@ test_that("declared orderings reference only entries the palette defines", {
 test_that("ordering permutes without changing any carrier's colour", {
   base <- energypal("carriers")
   for (o in c("carbon_intensity", "dispatchability", "merit_order", "renewability",
-              "alpha", "hue", "lightness", "chroma")) {
+              "firmness", "alpha", "hue", "lightness", "chroma")) {
     got <- energypal("carriers", order = o)
     expect_setequal(names(got), names(base))
     expect_identical(base[names(got)], got, info = o)   # same colour per carrier
@@ -147,7 +147,7 @@ test_that("energypal_orders lists declared, property and computed orderings", {
   o <- energypal_orders("carriers")
   expect_true(all(c("order", "kind", "n", "note", "source", "url") %in% names(o)))
   expect_true(all(c("carbon_intensity", "dispatchability", "merit_order",
-                    "renewability") %in% o$order[o$kind == "declared"]))
+                    "renewability", "firmness") %in% o$order[o$kind == "declared"]))
   expect_true(all(c("spec", "alpha", "hue", "lightness", "chroma") %in%
                     o$order[o$kind == "computed"]))
 })
