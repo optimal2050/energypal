@@ -10,13 +10,14 @@
 meta:
   name: combined_shades
   title: Combined palette, children as shades of their parent
-  source: energypal carriers, pypsa, ipcc, epa and technologies palettes
+  source: energypal carriers, pypsa, ipcc, epa_ghg, epa_generation and technologies
+    palettes
   license: Colours are energypal's own. Groups, carriers and sectors take the colours
     of the carriers and technologies palettes; every entry beneath them is a lightness
     step of its parent's colour. The hydrogen colours (green, blue, grey, pink, turquoise)
     keep their conventional hues. The taxonomy is that of the carriers palette, with
-    the entries of the pypsa, ipcc, epa and technologies palettes nested beneath their
-    parents.
+    the entries of the pypsa, ipcc, epa_ghg, epa_generation and technologies palettes
+    nested beneath their parents.
   version: 0.1.0
 orders:
   carbon_intensity:
@@ -113,26 +114,26 @@ colors:
         - coal fired
       subtypes:
         Anthracite: '#222222'
-        Bituminous: '#333333'
-        SubBituminous: '#454545'
-        Lignite: '#585858'
-        Coke: '#6C6C6C'
-        OtherFossilCoal: '#808080'
+        Bituminous: '#323232'
+        SubBituminous: '#434343'
+        Lignite: '#555555'
+        Coke: '#686868'
+        OtherFossilCoal: '#7B7B7B'
       coal:
-        _color: '#959595'
+        _color: '#8F8F8F'
         _short: Coal
         _long: Hard Coal
         _aliases:
           - hard coal
           - e_coal
       lignite:
-        _color: '#ABABAB'
+        _color: '#A3A3A3'
         _short: Lignite
         _long: Lignite
         _aliases:
           - e_lignite
       FossilCoalCCS:
-        _color: '#C1C1C1'
+        _color: '#B8B8B8'
         _short: Coal CCS
         _long: Coal with CCS
         _aliases:
@@ -140,15 +141,15 @@ colors:
           - coal with ccs
           - coal w/ ccs
       CoalFired:
-        _color: '#D7D7D7'
+        _color: '#CECECD'
         _short: Coal Gen
         _long: Coal-Fired Generation
         subtypes:
-          PulverizedSubCritical: '#9E9E9E'
-          PulverizedSuperCritical: '#AEAEAE'
-          UltraSuperCritical: '#BEBEBE'
-          CirculatingFluidizedBed: '#CECECE'
-          IGCC: '#DEDEDE'
+          PulverizedSubCritical: '#8F8F8E'
+          PulverizedSuperCritical: '#9E9E9D'
+          UltraSuperCritical: '#AEAEAD'
+          CirculatingFluidizedBed: '#BEBEBD'
+          IGCC: '#CECECD'
     FossilOil:
       _color: '#8B4513'
       _short: Oil
@@ -167,28 +168,28 @@ colors:
         - ngl
         - liquid fuels
       subtypes:
-        Crude: '#3D1300'
-        ResidualFuelOil: '#552200'
-        DistillateFuelOil: '#6E3202'
-        MotorGasoline: '#874211'
-        JetFuel: '#975A35'
-        LPG_NGL: '#A57356'
-        OtherFossilOil: '#B38C75'
+        Crude: '#391600'
+        ResidualFuelOil: '#522300'
+        DistillateFuelOil: '#6B3000'
+        MotorGasoline: '#843F0A'
+        JetFuel: '#9A5223'
+        LPG_NGL: '#AF6638'
+        OtherFossilOil: '#C57A4C'
       oil:
-        _color: '#C1A494'
+        _color: '#DB8E60'
         _short: Oil
         _long: Oil
         _aliases:
           - e_oil
       FossilOilCCS:
-        _color: '#D0BCB2'
+        _color: '#F2A375'
         _short: Oil CCS
         _long: Oil with CCS
         _aliases:
           - oil ccs
           - oil with ccs
       OilFired:
-        _color: '#E0D5CF'
+        _color: '#FFBD97'
         _short: Oil Gen
         _long: Oil-Fired Generation
         _aliases:
@@ -196,9 +197,9 @@ colors:
           - oil fired
           - diesel genset
         subtypes:
-          SteamTurbineOil: '#C6BBB6'
-          DieselEngine: '#D6CBC5'
-          OilGasTurbine: '#E5DCD7'
+          SteamTurbineOil: '#DD9D78'
+          DieselEngine: '#EEAD87'
+          OilGasTurbine: '#FFBD97'
     FossilGas:
       _color: '#4682B4'
       _short: Gas
@@ -216,34 +217,34 @@ colors:
         - open cycle
         - gas turbine
       subtypes:
-        NaturalGas: '#03243C'
-        ShaleGas: '#0D3452'
-        TightGas: '#1A4668'
-        LNG: '#27587F'
-        AssociatedGas: '#356B97'
-        OtherFossilGas: '#437EAF'
+        NaturalGas: '#00233E'
+        ShaleGas: '#003355'
+        TightGas: '#00436E'
+        LNG: '#135482'
+        AssociatedGas: '#286595'
+        OtherFossilGas: '#3A77A8'
       gas:
-        _color: '#6191BB'
+        _color: '#4D89BB'
         _short: Gas
         _long: Natural Gas (fuel)
         _aliases:
           - natural gas fuel
       CCGT:
-        _color: '#80A4C5'
+        _color: '#5F9BCF'
         _short: CCGT
         _long: Combined-Cycle Gas
         _aliases:
           - combined-cycle gas
           - e_ccgt
       OCGT:
-        _color: '#9EB8CF'
+        _color: '#71AEE3'
         _short: OCGT
         _long: Open-Cycle Gas
         _aliases:
           - open-cycle gas
           - e_ocgt
       FossilGasCCS:
-        _color: '#BBCBDA'
+        _color: '#84C1F7'
         _short: Gas CCS
         _long: Gas with CCS
         _aliases:
@@ -251,15 +252,23 @@ colors:
           - gas with ccs
           - natural gas ccs
       GasFired:
-        _color: '#D7DFE7'
+        _color: '#A3D4FF'
         _short: Gas Gen
         _long: Gas-Fired Generation
         subtypes:
-          SimpleCycleGT: '#999FA6'
-          CombinedCycleCCGT: '#A8AFB6'
-          ReciprocatingEngine: '#B7BFC6'
-          LNGImportTerminal: '#C7CFD6'
-          HydrogenBlendCCGT: '#D7DFE7'
+          SimpleCycleGT: '#6694BD'
+          CombinedCycleCCGT: '#74A4CD'
+          ReciprocatingEngine: '#84B4DD'
+          LNGImportTerminal: '#93C4EE'
+          HydrogenBlendCCGT: '#A3D4FF'
+    OtherFossil:
+      _color: '#B04ABD'
+      _short: Other Fossil
+      _long: Other Fossil
+      _aliases:
+        - other fossil
+        - other fossil fuel
+        - other fossil fuels
   Renewable:
     _color: '#0FAF3F'
     _short: RE
@@ -282,28 +291,28 @@ colors:
         - biodiesel
         - biogas
       subtypes:
-        SolidBiomass: '#002D00'
-        Biogas: '#004100'
-        Ethanol: '#005600'
-        Biodiesel: '#086B0C'
-        Waste: '#1B821C'
-        OtherBioenergy: '#439640'
+        SolidBiomass: '#002B01'
+        Biogas: '#003E02'
+        Ethanol: '#005303'
+        Biodiesel: '#006905'
+        Waste: '#0B7E10'
+        OtherBioenergy: '#2C932B'
       biomass:
-        _color: '#6AA767'
+        _color: '#44A842'
         _short: Biomass
         _long: Solid Biomass
         _aliases:
           - solid biomass
           - e_biomass
       waste:
-        _color: '#8DB88A'
+        _color: '#5BBD57'
         _short: Waste
         _long: Waste-to-Energy
         _aliases:
           - waste-to-energy
           - e_waste
       BioenergyCCS:
-        _color: '#AECAAC'
+        _color: '#71D36C'
         _short: BECCS
         _long: Biomass with CCS
         _aliases:
@@ -312,12 +321,12 @@ colors:
           - biomass with ccs
           - bioenergy with ccs
       Biomass:
-        _color: '#CEDCCC'
+        _color: '#86E981'
         _short: Biomass Gen
         _long: Biomass Generation
         subtypes:
-          Combustion: '#C5D2C3'
-          WasteToEnergy: '#D7E2D5'
+          Combustion: '#76D971'
+          WasteToEnergy: '#86E981'
     Hydro:
       _color: '#0080FF'
       _short: Hydro
@@ -328,27 +337,27 @@ colors:
         - hydroelectricity
         - water power
       subtypes:
-        LargeHydro: '#003A8F'
-        SmallHydro: '#004DAE'
-        RunOfRiver: '#0061CE'
-        PumpedStorage: '#0075EF'
-        OtherHydro: '#358EFC'
+        LargeHydro: '#003B7C'
+        SmallHydro: '#004D9E'
+        RunOfRiver: '#0060C2'
+        PumpedStorage: '#0073E7'
+        OtherHydro: '#288AFF'
       ror:
-        _color: '#6AA6F8'
+        _color: '#5DA3FF'
         _short: Run of River
         _long: Run of River
         _aliases:
           - run of river
           - e_ror
       hydro:
-        _color: '#95BDF4'
+        _color: '#87BAFF'
         _short: Hydro
         _long: Reservoir Hydro
         _aliases:
           - hydro reservoir
           - e_hydro
       PHS:
-        _color: '#BCD3F3'
+        _color: '#AED0FF'
         _short: PHS
         _long: Pumped Hydro Storage
         _aliases:
@@ -366,18 +375,18 @@ colors:
         - offshore wind
         - wind turbine
       subtypes:
-        Onshore: '#356577'
-        Offshore: '#457A8E'
-        OtherWind: '#568FA6'
+        Onshore: '#005872'
+        Offshore: '#226D87'
+        OtherWind: '#3A819C'
       onwind:
-        _color: '#67A5BE'
+        _color: '#5097B2'
         _short: Onshore Wind
         _long: Onshore Wind
         _aliases:
           - onshore wind
           - e_onwind
       offwind-ac:
-        _color: '#79BCD7'
+        _color: '#66ACC9'
         _short: Offshore Wind (AC)
         _long: Offshore Wind (AC)
         _aliases:
@@ -385,14 +394,14 @@ colors:
           - offshore wind (ac)
           - e_offwind_ac
       offwind-dc:
-        _color: '#94D2EC'
+        _color: '#7CC3DF'
         _short: Offshore Wind (DC)
         _long: Offshore Wind (DC)
         _aliases:
           - offshore wind (dc)
           - e_offwind_dc
       offwind-float:
-        _color: '#C7E3F0'
+        _color: '#92DAF7'
         _short: Offshore Wind (Float)
         _long: Floating Offshore Wind
         _aliases:
@@ -410,19 +419,19 @@ colors:
         - solar power
         - solar energy
       subtypes:
-        SolarPV: '#A26000'
-        CSP: '#BD7300'
-        SolarThermal: '#D78700'
-        OtherSolar: '#F29B00'
+        SolarPV: '#895700'
+        CSP: '#A46900'
+        SolarThermal: '#C07B00'
+        OtherSolar: '#DC8E00'
       solar:
-        _color: '#FCB862'
+        _color: '#FAA100'
         _short: Solar
         _long: Solar PV
         _aliases:
           - solar pv
           - e_solar
       solar-hsat:
-        _color: '#F9D8B2'
+        _color: '#FFC073'
         _short: Solar HSAT
         _long: Solar PV (single-axis tracking)
         _aliases:
@@ -439,11 +448,11 @@ colors:
         - egs
         - ground source
       subtypes:
-        Hydrothermal: '#A66829'
-        EGS: '#C07B37'
-        OtherGeothermal: '#D1935B'
+        Hydrothermal: '#AB6518'
+        EGS: '#C17A33'
+        OtherGeothermal: '#D9904A'
       geothermal:
-        _color: '#DAAF8A'
+        _color: '#F0A661'
         _short: Geothermal
         _long: Geothermal
         _aliases:
@@ -460,10 +469,10 @@ colors:
         - marine
         - ocean
       subtypes:
-        Wave: '#13A817'
-        Tidal: '#28C12A'
-        OceanThermal: '#64D35F'
-        OtherOtherRenewables: '#A2E09D'
+        Wave: '#00A90C'
+        Tidal: '#1EC121'
+        OceanThermal: '#42D940'
+        OtherOtherRenewables: '#5EF05A'
     NonBiomassRenewables:
       _color: '#98FB98'
       _short: Non-bio RE
@@ -485,12 +494,12 @@ colors:
         - uranium
         - atomic
       subtypes:
-        PWR: '#A28300'
-        BWR: '#BA9900'
-        SMR: '#D2AE00'
-        OtherNuclear: '#EBC500'
+        PWR: '#8D7600'
+        BWR: '#A58A00'
+        SMR: '#BE9F00'
+        OtherNuclear: '#D7B500'
       nuclear:
-        _color: '#FDDD57'
+        _color: '#F1CB00'
         _short: Nuclear
         _long: Nuclear
         _aliases:
@@ -563,10 +572,10 @@ colors:
         - nh3
         - lohc
       subtypes:
-        Ammonia: '#006E8E'
-        MethanolSynthetic: '#0084A7'
-        LOHC: '#3999B9'
-        OtherHydrogenDerivatives: '#6CACC4'
+        Ammonia: '#006E8B'
+        MethanolSynthetic: '#0084A6'
+        LOHC: '#1E9ABF'
+        OtherHydrogenDerivatives: '#3EB0D6'
     SyntheticFuels:
       _color: '#B5651D'
       _short: SynFuels
@@ -581,12 +590,12 @@ colors:
         - e-jet
         - ft liquids
       subtypes:
-        eMethane: '#743900'
-        eMethanol: '#8E4A03'
-        eDiesel: '#A85C15'
-        eJetFuel: '#BB733B'
-        FT_Liquids: '#C58E66'
-        OtherSyntheticFuels: '#D0A98D'
+        eMethane: '#723A00'
+        eMethanol: '#8E4900'
+        eDiesel: '#AA5B0B'
+        eJetFuel: '#C1702B'
+        FT_Liquids: '#D88543'
+        OtherSyntheticFuels: '#F09B59'
   Storage:
     _color: '#9370DB'
     _short: Storage
@@ -601,12 +610,12 @@ colors:
         - batteries
         - thermal storage
       subtypes:
-        Battery: '#694BA2'
-        Hydrogen: '#7D5DBE'
+        Battery: '#6B45AC'
+        Hydrogen: '#7E5BC4'
         ThermalStorage: '#9370DB'
-        OtherStorage: '#A58DDE'
+        OtherStorage: '#A886F3'
       battery:
-        _color: '#B8A9E2'
+        _color: '#BCA0FF'
         _short: Battery
         _long: Battery Storage
         _aliases:
@@ -634,19 +643,19 @@ colors:
       _short: Industry
       _long: Industry
       subtypes:
-        IronAndSteel: '#19232C'
-        Refineries: '#26313C'
-        NonFerrousMetals: '#34414D'
-        ChemicalsPetrochemicals: '#42515F'
-        Cement: '#516171'
-        PulpAndPaper: '#637280'
-        FoodAndTobacco: '#77838F'
-        Machinery: '#8A959E'
-        Mining: '#9FA6AE'
-        Construction: '#B3B9BE'
-        OtherIndustry: '#C7CBCF'
+        IronAndSteel: '#142331'
+        Refineries: '#21313F'
+        NonFerrousMetals: '#2F3F4D'
+        ChemicalsPetrochemicals: '#3D4D5D'
+        Cement: '#4C5C6C'
+        PulpAndPaper: '#5B6C7C'
+        FoodAndTobacco: '#6A7C8C'
+        Machinery: '#7A8C9D'
+        Mining: '#8A9DAE'
+        Construction: '#9BAEBF'
+        OtherIndustry: '#ACBFD1'
       Industrial:
-        _color: '#DCDEE0'
+        _color: '#BDD0E3'
         _short: Industry
         _long: Industrial
         _aliases:
@@ -657,14 +666,14 @@ colors:
       _short: Transport
       _long: Transport
       subtypes:
-        Road: '#004445'
-        Rail: '#005959'
+        Road: '#004343'
+        Rail: '#005858'
         Aviation: '#006E6E'
         Shipping: '#0E8484'
-        Pipelines: '#4E9696'
-        OtherTransport: '#75A8A8'
+        Pipelines: '#329999'
+        OtherTransport: '#4CAFAF'
       Transportation:
-        _color: '#98BBBA'
+        _color: '#64C6C5'
         _short: Transport
         _long: Transportation
         _aliases:
@@ -675,10 +684,10 @@ colors:
       _short: Buildings
       _long: Buildings
       subtypes:
-        CommercialPublic: '#905E33'
+        CommercialPublic: '#935D2D'
         OtherBuildings: '#A97142'
       Residential:
-        _color: '#B68A67'
+        _color: '#C08657'
         _short: Residential
         _long: Residential
         _aliases:
@@ -690,29 +699,29 @@ colors:
       _short: AFF
       _long: Agriculture, Forestry & Fishing
       subtypes:
-        Agriculture: '#506D09'
-        Forestry: '#62831B'
-        Fishing: '#789740'
-        OtherAFF: '#91AA6C'
+        Agriculture: '#4F6E00'
+        Forestry: '#618313'
+        Fishing: '#759930'
+        OtherAFF: '#8AAF48'
     EnergyTransformation:
       _color: '#6A5ACD'
       _short: Transform
       _long: Energy Transformation
       subtypes:
-        OilRefining: '#342573'
-        CokeOvens: '#453691'
-        GasWorks: '#5748AF'
+        OilRefining: '#361588'
+        CokeOvens: '#462E9E'
+        GasWorks: '#5744B6'
         Liquefaction: '#6A5ACD'
-        GasProcessing: '#7E76D1'
-        HydrogenElectrolysis: '#9390D6'
-        OtherTransformation: '#AAA9DC'
+        GasProcessing: '#7D70E5'
+        HydrogenElectrolysis: '#9286FD'
+        OtherTransformation: '#A8A2FF'
     NonEnergyUse:
       _color: '#556B8C'
       _short: NonEnergy
       _long: Non-Energy Use
       subtypes:
-        PetrochemicalFeedstocks: '#33445D'
-        Lubricants: '#445774'
+        PetrochemicalFeedstocks: '#2F4463'
+        Lubricants: '#425777'
         Waxes: '#556B8C'
-        Asphalt: '#6D7F9B'
-        OtherNonEnergyUse: '#8694AA'
+        Asphalt: '#6980A2'
+        OtherNonEnergyUse: '#7D95B8'

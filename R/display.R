@@ -8,13 +8,13 @@
 
 #' Plot energy palettes
 #'
-#' Draws a palette so you can look at it. Given several palette names it draws
-#' them as aligned rows instead, one row per palette and one column per entry,
-#' which is the quickest way to see how two published colour schemes differ.
+#' Draws the colours of a palette. Given several palette names, it draws them
+#' as aligned rows, one row per palette and one column per entry, which shows
+#' how published colour schemes differ.
 #'
 #' @param palette Palette name, or a character vector of names to compare.
 #'   Defaults to the `energypal.palette` option, or `"carriers"`. Pass
-#'   `energypal_info()$name` to see everything at once.
+#'   `energypal_info()$name` to draw every palette.
 #' @param n Number of colours to show from each palette. `NULL` shows all.
 #' @param file Path to a palette file, taking precedence over `palette`.
 #'   Only meaningful for a single palette.
@@ -90,6 +90,195 @@ energypal_show <- function(palette = NULL,
              continuous = continuous)
   invisible(pals)
 }
+
+#' Plot the hierarchy of energy palettes
+#'
+#' Draws a discrete palette as a nested, vertical chart built on its nested
+#' scale ([energypal_scale()]): one column per frame (group, carrier and fuel)
+#' and one row per leaf, with each group and carrier spanning the rows of its
+#' leaves. Each cell takes the colour of its entry; an entry the palette does
+#' not colour is drawn white. Given several palette names, the palettes are
+#' drawn side by side with rows of equal height.
+#'
+#' With `order`, the ordering is applied within each level: leaves are ordered
+#' within their carrier, carriers within their group, and each group follows
+#' its highest-ranked member, so families stay together.
+#'
+#' @param palette Palette name, or a character vector of names drawn side by
+#'   side. Defaults to the `energypal.palette` option, or `"carriers"`.
+#' @param order Optional ordering, as in [energypal_table()]. `NULL` keeps the
+#'   order of the palette file.
+#' @param direction `1` (default) or `-1` to reverse the order.
+#' @param label_style How to label entries: `"default"`, `"id"`, `"short"` or
+#'   `"long"`.
+#' @param ncol Number of columns each palette is drawn in (default `1`). With
+#'   more than one, the chart is cut between its top-level entries into
+#'   columns of about equal height, drawn side by side: a layout for a wide
+#'   page.
+#'
+#' @return Invisibly, a named list with one data frame per palette: the cells
+#'   drawn, with columns `frame`, `name`, `label`, `color`, `from` and `to`
+#'   (first and last row).
+#' @examples
+#' if (requireNamespace("nestedscales", quietly = TRUE)) {
+#'   energypal_show_nested("costs")
+#'   energypal_show_nested("carriers", order = "carbon_intensity")
+#'   energypal_show_nested("combined_shades", ncol = 4)
+#' }
+#' @seealso [energypal_show()] for flat views, [energypal_scale()] for the
+#'   nested scale.
+#' @export
+energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
+                                  label_style = c("default", "id", "short", "long"),
+                                  ncol = 1) {
+  label_style <- match.arg(label_style)
+  ncol <- as.integer(ncol)
+  if (length(ncol) != 1L || is.na(ncol) || ncol < 1L) {
+    stop("`ncol` must be a positive whole number", call. = FALSE)
+  }
+  if (is.null(palette)) palette <- getOption("energypal.palette", "carriers")
+  cells <- lapply(palette, .nested_cells, order = order, direction = direction,
+                  label_style = label_style)
+  names(cells) <- palette
+  .draw_nested(cells, ncol = ncol)
+  invisible(cells)
+}
+
+# The cells of one palette's nested chart, rows in drawing order.
+.nested_cells <- function(palette, order, direction, label_style) {
+  s <- energypal_scale(palette)
+  frames <- nestedscales::scale_frames(s)
+  lt <- as.data.frame(nestedscales::scale_leaftable(s))[frames]
+  tab <- energypal_table(palette, include_groups = TRUE,
+                         order = if (is.null(order)) "spec" else order,
+                         direction = direction)
+
+  # Rows of `tab` behind each cell, found by path: names repeat across levels.
+  above <- sub(">[^>]*$", "", tab$path[grepl(">", tab$path, fixed = TRUE)])
+  is_leaf <- !tab$path %in% above
+  idx <- matrix(NA_integer_, nrow(lt), length(frames))
+  for (i in seq_len(nrow(lt))) {
+    leaf <- lt[[frames[length(frames)]]][i]
+    idx[i, length(frames)] <- which(is_leaf & tab$name == leaf)[1]
+    up <- character()
+    for (j in seq_along(frames[-length(frames)])) {
+      nm <- lt[[frames[j]]][i]
+      if (is.na(nm)) next
+      up <- c(up, nm)
+      idx[i, j] <- match(paste(up, collapse = ">"), tab$path)
+    }
+  }
+
+  # Ordering within each level: a member ranks by its first leaf.
+  rank <- idx[, length(frames)]
+  keys <- lapply(seq_along(frames), function(j) {
+    member <- apply(lt[seq_len(j)], 1, paste, collapse = ">")
+    stats::ave(rank, member, FUN = min)
+  })
+  ord <- do.call(base::order, keys)
+  lt <- lt[ord, , drop = FALSE]
+  idx <- idx[ord, , drop = FALSE]
+
+  lab_col <- switch(label_style, id = "name", default = "label_default",
+                    short = "label_short", long = "label_long")
+  out <- list()
+  for (j in seq_along(frames)) {
+    r <- idx[, j]
+    # a cell that is also the entry of the next frame is drawn once, spanning both
+    if (j > 1L) r[which(r == idx[, j - 1L])] <- NA
+    run <- rle(ifelse(is.na(r), -1L, r))
+    to <- cumsum(run$lengths)
+    from <- to - run$lengths + 1L
+    for (k in which(run$values > 0L)) {
+      row <- run$values[k]
+      span <- j
+      while (span < length(frames) && identical(idx[from[k], span + 1L], row)) {
+        span <- span + 1L
+      }
+      lab <- tab[[lab_col]][row]
+      if (is.null(lab) || is.na(lab) || !nzchar(lab)) lab <- tab$name[row]
+      out[[length(out) + 1L]] <- data.frame(
+        frame = frames[j], span = span - j + 1L, name = tab$name[row], label = lab,
+        color = tab$color[row], from = from[k], to = to[k],
+        stringsAsFactors = FALSE)
+    }
+  }
+  out <- do.call(rbind, out)
+  attr(out, "frames") <- frames
+  attr(out, "rows") <- nrow(lt)
+  out
+}
+
+# The first row of each of `ncol` columns of a nested chart: the chart is cut
+# only between rows that no cell spans, at the cut nearest to an equal share
+# of the rows.
+.nested_breaks <- function(x, ncol) {
+  rows <- attr(x, "rows")
+  starts <- setdiff(seq_len(rows)[-1L],
+                    unlist(Map(function(a, b) if (b > a) (a + 1L):b,
+                               x$from, x$to)))
+  if (ncol < 2L || !length(starts)) return(1L)
+  want <- rows * seq_len(ncol - 1L) / ncol + 1
+  cut <- vapply(want, function(w) starts[which.min(abs(starts - w))], numeric(1))
+  as.integer(unique(c(1L, cut)))
+}
+
+.draw_nested <- function(cells, ncol = 1L) {
+  # one panel per column of each palette
+  panels <- list()
+  for (p in names(cells)) {
+    x <- cells[[p]]
+    first <- .nested_breaks(x, ncol)
+    last <- c(first[-1] - 1L, attr(x, "rows"))
+    for (i in seq_along(first)) {
+      part <- x[x$from >= first[i] & x$to <= last[i], , drop = FALSE]
+      part$from <- part$from - first[i] + 1L
+      part$to <- part$to - first[i] + 1L
+      attr(part, "frames") <- attr(x, "frames")
+      panels[[length(panels) + 1L]] <- list(
+        cells = part, rows = last[i] - first[i] + 1L,
+        title = if (i == 1L) p else "")
+    }
+  }
+  rows <- max(vapply(panels, function(z) z$rows, numeric(1)))
+  op <- graphics::par(mfrow = c(1L, length(panels)),
+                      mar = c(0.3, 0.3, 3.2, 0.3))
+  on.exit(graphics::par(op), add = TRUE)
+
+  for (panel in panels) {
+    x <- panel$cells
+    frames <- attr(x, "frames")
+    k <- length(frames)
+    edge <- seq(0, 1, length.out = k + 1L)
+    graphics::plot.new()
+    graphics::plot.window(xlim = c(0, 1), ylim = c(rows + 0.5, 0.5),
+                          xaxs = "i", yaxs = "i")
+    graphics::title(main = panel$title, line = 2, adj = 0)
+    graphics::mtext(frames, side = 3, at = (edge[-1] + edge[-(k + 1L)]) / 2,
+                    line = 0.4, cex = 0.75, col = "grey30")
+
+    row_in <- graphics::par("pin")[2] / rows
+    cex <- min(0.8, 0.8 * row_in / graphics::par("cin")[2])
+    for (i in seq_len(nrow(x))) {
+      j <- match(x$frame[i], frames)
+      x0 <- edge[j]
+      x1 <- edge[j + x$span[i]]
+      fill <- x$color[i]
+      coloured <- !is.na(fill) && nzchar(fill)
+      graphics::rect(x0, x$from[i] - 0.5, x1, x$to[i] + 0.5,
+                     col = if (coloured) fill else "white",
+                     border = if (coloured) "white" else "grey80", lwd = 0.5)
+      ink <- if (!coloured) "grey45" else if (.is_dark(fill)) "white" else "black"
+      lab <- x$label[i]
+      w <- graphics::strwidth(lab, cex = cex)
+      cx <- if (w > 0) min(cex, cex * 0.92 * (x1 - x0) / w) else cex
+      graphics::text(x0 + 0.04 * (x1 - x0), (x$from[i] + x$to[i]) / 2, lab,
+                     adj = c(0, 0.5), cex = cx, col = ink)
+    }
+  }
+}
+
+.is_dark <- function(col) farver::decode_colour(col, to = "lab")[, "l"] < 55
 
 # id -> display label, taking the first palette that defines each id.
 .common_labels <- function(palette, label_style) {

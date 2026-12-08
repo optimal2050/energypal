@@ -27,3 +27,16 @@ data-raw/**
 # ...except the OWID dataset script, which anyone can run: it downloads a public
 # CSV and is how data/owid_energy_mix.rda was built.
 !data-raw/prepare_owid_energy_mix.R
+
+# Python
+python/build/
+python/dist/
+python/*.egg-info/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# cheat-sheet build output
+cheatsheets/_build/

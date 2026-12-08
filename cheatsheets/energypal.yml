@@ -1,0 +1,267 @@
+# Sheet: energypal. Page 1 is the use of a palette: a colour for a label, a
+# scale in a plot, an ordering for the stack, shades. Page 2 is the palettes
+# themselves, and how to make one.
+# Code lines: <= 50 characters in a band, <= 42 in a column.
+title: Colours for energy charts
+subtitle: 'One colour per energy carrier, whatever the data calls it: palettes of carriers, technologies and costs, a matcher for labels, ggplot2 scales, orderings for stacks'
+accent: '#1B7F79'
+pages: 2
+base: 7.4
+names_only: true
+setup: |
+  suppressMessages({library(ggplot2); library(dplyr)})
+  # the carriers an ordering names, as one row of swatches per ordering
+  order_strips <- function(orders, palette = "carriers") {
+    spec <- energypal_spec(palette)
+    par(mar = c(0.1, 5.6, 0.1, 0.1))
+    plot.new()
+    plot.window(xlim = c(0, 10), ylim = c(length(orders) + 0.5, 0.5),
+                xaxs = "i", yaxs = "i")
+    for (r in seq_along(orders)) {
+      ids <- unlist(spec$orders[[orders[r]]][["_order"]])
+      pal <- energypal(palette, order = orders[r],
+                       label_style = "short")[seq_along(ids)]
+      for (i in seq_along(pal)) {
+        rect(i - 1, r - 0.44, i, r + 0.44, col = pal[i], border = "white")
+        dark <- farver::decode_colour(pal[i], to = "lab")[, "l"] < 55
+        text(i - 0.5, r, names(pal)[i], cex = 0.62,
+             col = if (dark) "white" else "black")
+      }
+      mtext(orders[r], side = 2, at = r, las = 1, line = 0.3, cex = 0.72)
+    }
+  }
+
+bands:
+  - widths: [1fr, 1.5fr, 0.9fr]
+    panels:
+      - title: A colour for any label
+        items:
+          - code: |
+              library(energypal)
+              energypal_colors(c("coal", "PV", "wind onshore"))
+            output: 2
+            output_width: 50
+          - text: 'A label is matched to an entry of the palette, in this order:'
+          - table:
+              - ['`exact`', 'an identifier or a label of an entry']
+              - ['`alias`', 'an alias the palette declares (`PV`)']
+              - ['`fuzzy`', 'one close spelling (`Gaz`)']
+              - ['`fuzzy_ambiguous`', 'several close entries: the first, with a warning']
+            columns: '(auto, 1fr)'
+          - code: |
+              energypal_match(c("coal", "PV", "Gaz"),
+                warn = FALSE)[, 1:4]
+            output: 4
+            output_width: 50
+          - bullets:
+              - 'No match: `unmapped_color` (grey), or the match in `backup_palette`.'
+              - '`method = "exact"` turns the close spellings off.'
+              - '`palette =` names another palette; `options(energypal.palette = )` sets the default.'
+          - code: |
+              energypal("carriers", n = 3)
+            output: 2
+            output_width: 50
+            note: 'The palette itself, as a named vector.'
+          - code: |
+              energypal_gradient("#FFA500", n = 3)
+            output: 1
+            output_width: 50
+            note: 'Shades of one colour, for the variants of a carrier.'
+      - title: In a plot
+        items:
+          - figure: |
+              owid_energy_mix |>
+                filter(country == "Germany") |>
+                mutate(source = energypal_sort(source,
+                  order = "firmness", direction = -1)) |>
+                ggplot(aes(year, generation_twh, fill = source)) +
+                geom_area() +
+                scale_fill_energy() +
+                labs(x = NULL, y = "TWh", fill = NULL) +
+                theme_minimal(base_size = 9)
+            show_code: true
+            w: 6
+            h: 3.5
+            alt: Electricity generation of Germany by source, 2000 to 2024, stacked from nuclear to solar
+            note: '`scale_fill_energy()` colours the values of the data; `energypal_sort()` stacks them by carrier. `owid_energy_mix` ships with the package.'
+      - title: 'The default palette: carriers'
+        items:
+          - figure: energypal_show("carriers")
+            w: 3.3
+            h: 4.1
+            alt: The seventeen carriers of the default palette with their hex codes
+
+panels:
+  - title: Colours
+    items:
+      - fn: energypal
+        args: [palette, 'n', order, direction, include_groups, include_subtypes, label_style]
+        note: 'The palette as a named vector.'
+      - fn: energypal_colors
+        args: [sources, palette, unmapped_color, gradient, backup_palette]
+        note: 'A colour per label; `energypal_colours()` is the same.'
+      - fn: energypal_match
+        args: [sources, palette, method, max_distance, warn]
+        note: 'The match table: `original`, `matched`, `color`, `method`.'
+      - fn: energypal_table
+        args: [palette, include_groups, order, direction]
+        note: 'Every entry: level, parent, path, labels, properties.'
+      - fn: energypal_info
+        args: [family]
+        note: 'The palettes available, with source and size.'
+
+  - title: ggplot2 scales
+    break: column
+    items:
+      - fn: scale_fill_energy
+        args: [palette, order, direction, label_style, unmapped_color, gradient]
+        note: 'Discrete; matches the data as `energypal_colors()` does. `order =` arranges the legend. Also `scale_colour_energy()`.'
+      - fn: scale_fill_energy_c
+        args: [palette, direction, na.value]
+        note: 'Continuous, from a resource palette (`"windatlas_speed"`).'
+      - fn: scale_fill_energy_b
+        args: [palette, breaks, direction, na.value]
+        note: 'Binned at the breaks the palette declares.'
+      - text: '`label_style = "short"` or `"long"` relabels the legend with the palette''s own labels.'
+      - fn: energypal_gradient
+        args: [color, 'n', spread, along]
+        note: 'Shades of a colour. `gradient = TRUE` in a scale shades the labels that share a carrier.'
+
+  - title: Orderings
+    break: column
+    items:
+      - figure: |
+          order_strips(c("firmness", "dispatchability", "merit_order",
+            "carbon_intensity", "renewability"))
+        w: 5.2
+        h: 1.75
+        show_call: false
+        alt: Five orderings of the carriers palette as rows of swatches
+      - table:
+          - ['`firmness`', 'must-run, dispatchable, variable']
+          - ['`dispatchability`', 'most flexible first']
+          - ['`merit_order`', 'indicative marginal cost']
+          - ['`carbon_intensity`', 'lifecycle emissions']
+          - ['`renewability`', 'fossil, nuclear, renewable']
+          - ['`alpha` `hue` `lightness` `chroma`', 'computed']
+        columns: '(auto, 1fr)'
+      - text: 'Subtypes follow their carrier. **Presentation only**: indicative sequences for charts, not model inputs.'
+
+  - title: Order the data
+    break: column
+    items:
+      - code: |
+          x <- c("Wind", "Coal", "Nuclear", "Gas")
+          levels(energypal_sort(x, order = "firmness"))
+        output: 1
+      - fn: energypal_sort
+        args: [x, order, palette, direction]
+        note: 'A factor with its levels in the ordering; `direction = -1` puts the first carrier at the bottom of a stack.'
+      - fn: energypal_orders
+        args: [palette]
+        note: 'The orderings of a palette, with notes and sources.'
+      - code: |
+          names(energypal("carriers",
+            order = "carbon_intensity", n = 3))
+        output: 1
+      - bullets:
+          - 'A stack follows the factor levels of the data: sort the data. `order =` in a scale arranges the legend only.'
+          - 'An unknown label keeps its place at the end.'
+
+  - break: page
+    band:
+      widths: [1.15fr, 0.85fr, 1.3fr]
+      panels:
+        - title: Published schemes
+          items:
+            - figure: energypal_show(c("carriers", "eia", "ipcc", "owid", "epa_generation", "epa_ghg"))
+              w: 5.4
+              h: 4.3
+              show_call: false
+              alt: Six palettes as aligned rows, one column per carrier
+            - table:
+                - ['`carriers`', 'the default: groups, carriers and fuels']
+                - ['`technologies`', 'power and conversion technologies, demand sectors']
+                - ['`combined_shades`', 'all of them in one tree (*The combined palette*)']
+                - ['`eia`, `ipcc`, `owid`', 'EIA Annual Energy Outlook, IPCC AR6 WGIII, Our World in Data']
+                - ['`epa_generation`, `epa_ghg`', 'EPA Power Profiler, greenhouse gas inventory']
+                - ['`pypsa`', 'PyPSA-Eur technologies']
+              columns: '(auto, 1fr)'
+            - text: '`energypal_show(c("carriers", "eia", ...))` aligns palettes on shared entries. *(approximation)* in `energypal_info()`: read by eye from a published figure; every palette records its source and licence.'
+        - title: Costs and resources
+          items:
+            - figure: energypal_show_nested("costs")
+              w: 3.9
+              h: 5.15
+              alt: The costs palette as a tree of cost groups and components
+            - figure: energypal_show(c("windatlas_speed", "solaratlas_ghi", "solaratlas_pvout"))
+              w: 4.4
+              h: 1.25
+              show_call: false
+              alt: Three continuous palettes as ramps with their ranges
+            - text: 'Resource ramps with declared breaks, for maps: `scale_fill_energy_c("windatlas_speed")`.'
+        - title: Technologies
+          items:
+            - figure: energypal_show_nested("technologies", ncol = 2)
+              w: 6.2
+              h: 7
+              alt: The technologies palette as a tree in two columns
+
+  - title: The hierarchy
+    items:
+      - bullets:
+          - 'A palette is a tree: **group**, **carrier**, **subtype**. `energypal()` returns the carriers; `include_groups` and `include_subtypes` add the other levels.'
+          - 'A subtype without a colour of its own takes its carrier''s.'
+      - fn: energypal_show_nested
+        args: [palette, order, label_style, ncol]
+        note: 'The tree as a chart.'
+      - fn: energypal_scale
+        args: [palette, frames]
+        note: 'The tree as a nested scale of *nestedscales*.'
+      - fn: energypal_show
+        args: [palette, 'n', label_style, show_hex]
+        note: 'Swatches; several palettes as aligned rows.'
+
+  - title: A palette of one's own
+    break: column
+    items:
+      - code: |
+          mine <- energypal_create(
+            c(Coal = "#3A3A3A", Solar = "#F2B705"),
+            name = "mine", extends = "carriers")
+          f <- file.path(tempdir(), "mine.yml")
+          energypal_write(mine, f)
+          energypal_register("mine", f)
+          energypal_colors("coal", palette = "mine")
+        output: 2
+      - text: '`extends =` inherits the entries and aliases of another palette. A palette is a YAML file: `file =` reads one wherever a palette name is taken.'
+
+  - title: Check and read
+    break: column
+    items:
+      - fn: energypal_validate
+        args: [x, name, strict]
+        note: 'Checks the structure; `strict` also requires the source and licence of the colours.'
+      - fn: energypal_spec
+        args: [palette, file]
+        note: 'The palette as read from its file.'
+      - fn: energypal_create
+        args: [x, name, title, extends]
+      - fn: energypal_write
+        args: [pal, file]
+      - fn: energypal_register
+        args: [name, file]
+
+  - title: In Python
+    break: column
+    items:
+      - code: |
+          import energypal as ep
+          ep.energypal_colors(["coal", "PV"])
+          ep.energypal("carriers", order="firmness")
+          fig = ep.energypal_show_nested("costs")
+        eval: false
+        lang: python
+      - text: 'The same functions on the same palette files; plots are matplotlib figures. **py** marks a function with a twin.'
+
+see_also: [combined]

@@ -4,11 +4,27 @@
   solar, solar-hsat, CCGT, ...) reproduced from the workflow's plotting
   configuration, with a `dispatch` stacking order; extends the `carriers`
   taxonomy.
-* New `combined_shades` and `combined_sources` palettes: one tree holding every
-  entry of the discrete palettes, with fuels and technologies nested beneath
-  their carrier and the demand sectors as a group. Children are shades of
-  their parent in the first and keep their published colours in the second.
-  `energypal_info()` lists them after the other palettes.
+* New `combined_shades` palette: one tree holding every entry of the discrete
+  palettes, with fuels and technologies nested beneath their carrier and the
+  demand sectors as a group. Children are shades of their parent.
+  `energypal_info()` lists it after the other palettes.
+* New `costs` palette for cost components (investment, fixed and variable
+  O&M, fuel, carbon, taxes, subsidies, trade, network, penalty), with a
+  `cost_structure` ordering.
+* The `epa` palette is now the `epa` family: `epa_ghg` (the greenhouse gas
+  inventory palette, formerly `epa`, and the family default, so `"epa"` still
+  resolves to it) and the new `epa_generation`, the generation fuel mix of the
+  EPA Power Profiler, with separate wind, solar and hydro.
+* New `backup_palette` argument in `energypal_match()`, `energypal_colors()`
+  and the discrete scales: labels the palette leaves without a colour are
+  matched against the backup palettes in turn.
+* New `energypal_show_nested()` draws the hierarchy of one or more discrete
+  palettes from their nested scale: a column per frame, a row per fuel, with
+  groups and carriers spanning their fuels. An ordering applies within each
+  level.
+* New `energypal_sort()` returns data labels as a factor in the order of a
+  palette ordering, which sets the stack order of a chart as well as the
+  legend. The `order` argument of the scales arranges the legend only.
 * `energypal_match()`: where entry names differ only in case, a label written
   exactly as one of them matches that one.
 * New `energypal_scale()` returns a palette's hierarchy, with its aliases, as a

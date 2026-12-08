@@ -68,9 +68,12 @@ test_that("strict validation enforces the licence obligations", {
 
 test_that("no shipped file points at a path that is not published", {
   # dev/ and drafts/ are git-ignored and .Rbuildignore'd, so a cross-reference
-  # into them from a palette or a vignette leads nowhere for any reader.
+  # into them from a palette, a vignette, a help page or the news leads nowhere
+  # for any reader.
   shipped <- c(list.files("../../inst/extdata/palettes", full.names = TRUE),
-               list.files("../../vignettes", pattern = "[.]Rmd$", full.names = TRUE))
+               list.files("../../vignettes", pattern = "[.]Rmd$", full.names = TRUE),
+               list.files("../../man", pattern = "[.]Rd$", full.names = TRUE),
+               "../../NEWS.md")
   shipped <- shipped[file.exists(shipped)]
   skip_if(!length(shipped), "running outside the source tree")
 
@@ -114,4 +117,26 @@ test_that("circular inheritance is refused", {
 
 test_that("an unknown palette name reports what is available", {
   expect_error(energypal("no-such-palette"), "carriers")
+})
+
+test_that("the combined palette colours every entry of the energy palettes", {
+  info <- energypal_info()
+  discrete <- info$name[info$builtin & info$type == "discrete"]
+  combined <- grep("^combined_", discrete, value = TRUE)
+  expect_identical(combined, "combined_shades")
+  # listed after every other palette
+  expect_identical(utils::tail(info$name[info$builtin], 1), combined)
+  # cost components are not energy carriers
+  others <- setdiff(discrete, c(combined, "costs"))
+  columns <- unique(unlist(lapply(others, function(p) names(energypal(p)))))
+
+  for (nm in combined) {
+    tab <- energypal_table(nm, include_groups = TRUE)
+    expect_true(all(grepl("^#[0-9A-F]{6}$", tab$color)), info = nm)
+    expect_true(all(columns %in% names(energypal(nm))), info = nm)
+  }
+  # shades: no two entries under one parent share a colour
+  tab <- energypal_table("combined_shades", include_groups = TRUE)
+  above <- ifelse(grepl(">", tab$path, fixed = TRUE), sub(">[^>]*$", "", tab$path), "")
+  expect_false(any(unlist(tapply(tab$color, above, duplicated))))
 })

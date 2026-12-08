@@ -20,3 +20,11 @@
 ^doc$
 ^Meta$
 ^figure$
+^AGENTS\.md$
+^CLAUDE\.md$
+^CONTRIBUTING\.md$
+^python$
+^specs$
+^tools$
+^cheatsheets$
+^vignettes/articles$

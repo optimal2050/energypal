@@ -99,3 +99,42 @@ test_that("graphics parameters are restored afterwards", {
     expect_equal(graphics::par("mar"), before)
   })
 })
+
+test_that("the nested view spans each carrier over its fuels", {
+  skip_if_not_installed("nestedscales")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  x <- energypal_show_nested("costs")$costs
+  inv <- x[x$frame == "carrier" & x$name == "Investment", ]
+  expect_equal(c(inv$from, inv$to), c(1, 3))
+  # a carrier without fuels spans the fuel column too
+  expect_equal(x$span[x$frame == "carrier" & x$name == "FixedOM"], 2)
+
+  # ordered within each level, so every group is one block
+  y <- energypal_show_nested("carriers", order = "carbon_intensity")$carriers
+  expect_identical(head(y$name[y$frame == "carrier"], 3),
+                   c("FossilCoal", "FossilOil", "FossilGas"))
+  expect_false(anyDuplicated(y$name[y$frame == "group"]) > 0)
+  r <- energypal_show_nested("carriers", order = "carbon_intensity",
+                             direction = -1)$carriers
+  expect_identical(y$name[y$frame == "group"][1], "FossilFuels")
+  expect_false(identical(r$name[r$frame == "group"][1], "FossilFuels"))
+
+  # several palettes side by side
+  z <- energypal_show_nested(c("combined_shades", "costs"))
+  expect_named(z, c("combined_shades", "costs"))
+  keep <- c("frame", "name", "from", "to")
+  expect_identical(z[[2]][keep], x[keep])
+
+  # columns: cut where a group starts, the cells returned unchanged
+  w <- energypal_show_nested("combined_shades", ncol = 4)$combined_shades
+  expect_identical(w[keep], z[[1]][keep])
+  first <- .nested_breaks(w, 4)
+  expect_length(first, 4)
+  expect_true(all(first %in% w$from[w$frame == "group"]))
+  # a palette with a single group is cut between the entries below it
+  tech <- energypal_show_nested("technologies", ncol = 2)$technologies
+  expect_length(.nested_breaks(tech, 2), 2)
+  expect_identical(.nested_breaks(w, 1), 1L)
+  expect_error(energypal_show_nested("costs", ncol = 0), "ncol")
+})

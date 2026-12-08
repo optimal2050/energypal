@@ -15,13 +15,13 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 <!-- badges: end -->
 
-Colour palettes for energy data, following the conventions of published
-reports, with a matcher that copes with the labels real datasets
-actually use.
+energypal provides colour palettes for energy data that follow the
+conventions of published reports, together with a matcher that resolves
+the source labels found in datasets to palette entries.
 
-Palettes are **data, not code**: plain YAML files carrying their
-colours, display labels, aliases, orderings and provenance. Adding one
-is a file, not a change to the R source.
+A palette is data, not code: a YAML file that holds colours, display
+labels, aliases, orderings and provenance. A new palette is added as a
+file, without changes to the R source.
 
 ## Installation
 
@@ -36,54 +36,67 @@ library(ggplot2)
 library(dplyr)
 ```
 
-## The palettes
+## Palettes
 
-Nine ship, in two kinds.
+The package ships fourteen palettes of two types.
 
 ``` r
 info <- energypal_info()
 info |> select(name, title, type, n, unit)
-#>               name                                             title       type
-#> 1         carriers                                   Energy carriers   discrete
-#> 2              eia         EIA Annual Energy Outlook (approximation)   discrete
-#> 3              epa      EPA greenhouse gas inventory (approximation)   discrete
-#> 4             ipcc      IPCC AR6 WGIII energy supply (approximation)   discrete
-#> 5             owid      Our World in Data energy mix (approximation)   discrete
-#> 6   solaratlas_ghi                            Global Solar Atlas GHI continuous
-#> 7 solaratlas_pvout                      Global Solar Atlas PV output continuous
-#> 8     technologies                   Energy technologies and sectors   discrete
-#> 9  windatlas_speed Global Wind Atlas mean wind speed (approximation) continuous
-#>    n      unit
-#> 1 93      <NA>
-#> 2 12      <NA>
-#> 3 12      <NA>
-#> 4 11      <NA>
-#> 5 12      <NA>
-#> 6 28 kWh/m2/yr
-#> 7 24   kWh/kWp
-#> 8 80      <NA>
-#> 9 31       m/s
+#>                name                                                title
+#> 1          carriers                                      Energy carriers
+#> 2             costs                                      Cost components
+#> 3               eia            EIA Annual Energy Outlook (approximation)
+#> 4    epa_generation               EPA Power Profiler generation fuel mix
+#> 5           epa_ghg         EPA greenhouse gas inventory (approximation)
+#> 6              ipcc         IPCC AR6 WGIII energy supply (approximation)
+#> 7              owid         Our World in Data energy mix (approximation)
+#> 8             pypsa                               PyPSA-Eur technologies
+#> 9    solaratlas_ghi                               Global Solar Atlas GHI
+#> 10 solaratlas_pvout                         Global Solar Atlas PV output
+#> 11     technologies                      Energy technologies and sectors
+#> 12  windatlas_speed    Global Wind Atlas mean wind speed (approximation)
+#> 13  combined_shades Combined palette, children as shades of their parent
+#>          type   n        unit
+#> 1    discrete  93        <NA>
+#> 2    discrete  24        <NA>
+#> 3    discrete  12        <NA>
+#> 4    discrete  13         MWh
+#> 5    discrete  12 MMT CO2 eq.
+#> 6    discrete  11        <NA>
+#> 7    discrete  12        <NA>
+#> 8    discrete  21        <NA>
+#> 9  continuous  28   kWh/m2/yr
+#> 10 continuous  24     kWh/kWp
+#> 11   discrete  80        <NA>
+#> 12 continuous  31         m/s
+#> 13   discrete 184        <NA>
 ```
 
-**Categorical** palettes name energy carriers, technologies and sectors.
-Drawn together they align on the canonical entry, so you can see at a
-glance what each published source actually publishes — and what it does
-not.
+Discrete palettes name energy carriers, technologies and sectors, and in
+one case cost components. Drawn together, the energy palettes align on
+the canonical entry, which shows the entries each published source
+colours and those it omits.
+
+The `combined_shades` palette holds every entry of the other energy
+palettes in one tree, with each fuel and technology nested beneath its
+carrier. Its row therefore has no gaps.
 
 ``` r
-discrete <- info |> filter(type == "discrete") |> pull(name)
+discrete <- info |> filter(type == "discrete", name != "costs") |> pull(name)
 discrete
-#> [1] "carriers"     "eia"          "epa"          "ipcc"         "owid"        
-#> [6] "technologies"
+#> [1] "carriers"        "eia"             "epa_generation"  "epa_ghg"        
+#> [5] "ipcc"            "owid"            "pypsa"           "technologies"   
+#> [9] "combined_shades"
 
 energypal_show(discrete)
 ```
 
 <img src="man/figures/README-gallery-1.png" alt="" width="100%" />
 
-**Continuous** palettes are resource scales, extracted from the Global
-Solar Atlas and Global Wind Atlas poster maps. Each declares its own
-break points and unit, so a binned scale needs no configuration.
+Continuous palettes are resource scales extracted from the poster maps
+of the Global Solar Atlas and the Global Wind Atlas. Each declares its
+break points and unit, so a binned scale requires no configuration.
 
 ``` r
 continuous <- info |> filter(type == "continuous") |> pull(name)
@@ -95,27 +108,28 @@ energypal_show(continuous)
 
 <img src="man/figures/README-ramps-1.png" alt="" width="100%" />
 
-Every palette records where its colours came from and under what terms.
-Those that approximate a published source say so in their title.
+Every palette records the origin of its colours and the terms under
+which they are used. A palette that approximates a published source
+states this in its title.
 
-## Matching your labels
+## Label matching
 
-Energy datasets disagree about names. One says `Natural Gas`, another
-`nat gas`, a third `NG`; plant-level data says `COAL1` and
-`CCGT_Pembroke`. Rather than ask you to rename anything, `energypal`
-resolves whatever labels your data contains, in five stages, stopping at
-the first that succeeds:
+Energy datasets differ in their naming. The same carrier appears as
+`Natural Gas`, `nat gas` or `NG`, and plant-level data uses labels such
+as `COAL1` and `CCGT_Pembroke`. energypal resolves the labels as they
+appear in the data, in five stages, and stops at the first stage that
+succeeds.
 
 | stage | matches |
 |----|----|
 | `exact` | the label is an entry name |
-| `canonical` | it is, once case, spacing, punctuation and digits are stripped |
-| `alias` | it is a declared alias, or a display label |
-| `fuzzy` | it is within a string distance of one of the above |
-| `contains` | one of the above sits at either end of it — `Coal_Plant_2` |
+| `canonical` | the label is an entry name once case, spacing, punctuation and digits are removed |
+| `alias` | the label is a declared alias or a display label |
+| `fuzzy` | the label is within a string distance of one of the above |
+| `contains` | one of the above is at either end of the label, as in `Coal_Plant_2` |
 
-`energypal_match()` shows the working, which is what you want when a
-label is not colouring as expected:
+`energypal_match()` reports the stage that resolved each label, which
+helps to diagnose an unexpected colour.
 
 ``` r
 energypal_match(c("Coal", "nat gas", "CCGT_Pembroke", "Flux Capacitor"))
@@ -126,21 +140,20 @@ energypal_match(c("Coal", "nat gas", "CCGT_Pembroke", "Flux Capacitor"))
 #> 4 Flux Capacitor       <NA>    <NA>     <NA>       <NA>
 ```
 
-Aliases are declared in the palette YAML, not in package code, so your
-own palette can teach the matcher your own vocabulary. Anything
-unresolved comes back in a visible fallback colour rather than silently
-taking a neighbour’s.
+Aliases are declared in the palette file, not in package code, so a
+custom palette can carry the vocabulary of a project. An unresolved
+label receives a distinct fallback colour.
 
 ## Examples
 
-### Categorical: a generation mix
+### Discrete: a generation mix
 
-`scale_fill_energy()` resolves the labels in your data — no
-preprocessing, no manual colour vector.
+`scale_fill_energy()` resolves the labels of the data, so neither
+preprocessing nor a manual colour vector is required.
 
-Palettes carry more than colour: `carriers` records a carbon intensity
-per fuel, so the countries can be ordered by how carbon-intensive their
-mix is.
+A palette holds more than colour. The `carriers` palette records an
+indicative carbon intensity per fuel, which is used below to order the
+countries by the carbon intensity of their mix.
 
 ``` r
 latest <- owid_energy_mix |> filter(year == max(year))
@@ -148,9 +161,7 @@ latest <- owid_energy_mix |> filter(year == max(year))
 carriers <- energypal_match(unique(latest$source), warn = FALSE) |>
   select(source = original, carrier = matched)
 
-# One row per carrier that has a figure. A name can appear twice in the table -
-# Nuclear is both a group and the carrier inside it - and joining on it unfiltered
-# fans the data out.
+# One row per carrier with a value: a name can occur at two levels of the table.
 intensity <- energypal_table("carriers") |>
   filter(!is.na(carbon_intensity)) |>
   distinct(carrier = name, carbon_intensity)
@@ -176,11 +187,13 @@ rank
 ```
 
 ``` r
-d <- latest |> mutate(country = factor(country, levels = rank$country))
+d <- latest |>
+  mutate(country = factor(country, levels = rank$country),
+         source = energypal_sort(source, "carbon_intensity", direction = -1))
 
 ggplot(d, aes(country, percentage, fill = source)) +
   geom_col() +
-  scale_fill_energy(order = "carbon_intensity") +
+  scale_fill_energy() +
   labs(x = NULL, y = "% of generation") +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
@@ -188,20 +201,26 @@ ggplot(d, aes(country, percentage, fill = source)) +
 
 <img src="man/figures/README-mix-1.png" alt="" width="100%" />
 
-The coal band thins steadily left to right, and `order =` sequences the
-stack the same way. **Both are orderings, not emissions estimates** —
-the intensities are indicative medians for arranging charts, and every
-one carries a note saying so, which `energypal_orders()` prints and
-which travels with the data as a column attribute.
+The share of coal declines from left to right. `energypal_sort()` orders
+the sources by the same property and returns a factor, whose levels set
+both the stack and the legend; with `direction = -1` the most
+carbon-intensive source lies on the axis. The `order` argument of the
+scale arranges the legend alone. Both are orderings, not emissions
+estimates. The intensities are indicative medians intended for arranging
+charts. Each carries a note to that effect, which `energypal_orders()`
+returns and which is attached to the data as a column attribute.
 
-Swap `palette = "ipcc"` or `"owid"` for the same chart in a published
-source’s colours.
+Setting `palette = "owid"` or `palette = "epa_generation"` draws the
+same chart in the colours of a published source. A source that does not
+publish every series, such as `ipcc`, can be combined with
+`backup_palette = "carriers"`, which colours the remaining series from
+the default palette.
 
 ### Continuous: a resource map
 
-Mean wind speed at 50 m over one month of
-[MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/) reanalysis, on
-the native 0.625° × 0.5° grid — 208,000 cells.
+The map shows the mean wind speed at 50 m over one month of
+[MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/) reanalysis on
+the native 0.625° × 0.5° grid of 208,000 cells.
 
 ``` r
 wind <- merra2sample::merra2_apr |>
@@ -219,22 +238,21 @@ ggplot(wind, aes(lon, lat, fill = wind)) +
 
 <img src="man/figures/README-resource-1.png" alt="" width="100%" />
 
-No `breaks` argument: `scale_fill_energy_b()` takes them from the
-palette, which declares 2.5–17 m/s in half-metre steps. Speeds above the
-top break saturate into the last bin — the Southern Ocean — which is
-what a declared-breaks scale is for. `scale_fill_energy_c()` gives a
-smooth ramp over the same stops instead.
+`scale_fill_energy_b()` takes its breaks from the palette, which
+declares 2.5 to 17 m/s in steps of half a metre per second. Speeds above
+the highest break, as over the Southern Ocean, fall into the last bin.
+`scale_fill_energy_c()` gives a smooth ramp over the same colour stops.
 
-The data comes from
+The data are from
 [merra2sample](https://github.com/energyRt/merra2sample) and the grid
-coordinates from [merra2ools](https://github.com/energyRt/merra2ools);
-neither is needed to use `energypal`.
+coordinates from [merra2ools](https://github.com/energyRt/merra2ools).
+Neither package is required to use energypal.
 
-## Many units, one fuel
+## Shades within a carrier
 
-Plant-level data repeats a carrier over and over. `gradient = TRUE`
-spreads each cluster into distinct tones of its fuel, so the units are
-told apart without losing what they burn.
+Plant-level data repeats a carrier many times. With `gradient = TRUE`,
+the units of one carrier receive distinct shades of its colour, so the
+units are distinguishable and the fuel remains recognisable.
 
 ``` r
 set.seed(42)
@@ -249,7 +267,7 @@ fleet <- bind_rows(
   unit_group("Solar", 8, 20, 400), unit_group("Nuclear", 3, 900, 3200)
 )
 
-# keep each fuel's units together, largest first
+# units of one fuel adjacent, largest first
 fleet <- fleet |>
   left_join(energypal_match(fleet$unit, warn = FALSE) |>
               select(unit = original, carrier = matched),
@@ -258,7 +276,7 @@ fleet <- fleet |>
   arrange(carrier, desc(mw)) |>
   mutate(unit = factor(unit, levels = unit))
 
-# forty-five unit names will not fit, so label each cluster once instead
+# one axis label per fuel
 clusters <- fleet |>
   group_by(carrier) |>
   summarise(at = unit[ceiling(n() / 2)], units = n(), .groups = "drop") |>
@@ -277,42 +295,99 @@ ggplot(fleet, aes(unit, mw, fill = unit)) +
 
 <img src="man/figures/README-variants-1.png" alt="" width="100%" />
 
-Forty-five units across six fuels, every one a distinct colour, with
-each cluster labelled once by its fuel and size. Shades are computed in
-OKLAB and spread symmetrically around the palette colour, so near-black
-coal separates as readably as bright yellow nuclear.
+The figure shows forty-five units of six fuels, each in a distinct
+colour, with one axis label per fuel. The shades are computed in OKLAB
+and spread symmetrically around the palette colour, so near-black coal
+separates as clearly as bright yellow nuclear.
 
-## Bring your own
+## Cost components
+
+The `costs` palette colours the components of technology and system
+costs: investment, fixed and variable operation and maintenance, fuel,
+carbon, taxes and subsidies, trade, network and penalty terms. The
+components of the cost of a plant share a family of blues, and fuel,
+carbon and policy terms take hues of their own. The palette declares the
+ordering `cost_structure`. Its aliases cover common wordings such as
+capital cost, operating cost and carbon price; the variable names of a
+particular model are declared as aliases in a palette of that model.
+
+``` r
+# illustrative levelised costs, USD/MWh
+lcoe <- data.frame(
+  technology = rep(c("Coal", "CCGT", "Onshore wind", "Solar PV"), each = 5),
+  component = rep(c("Investment", "Fixed O&M", "Variable O&M", "Fuel", "Carbon"), 4),
+  usd_mwh = c(40, 10, 4, 25, 30,  18, 5, 3, 40, 14,  35, 10, 0, 0, 0,  30, 7, 0, 0, 0)
+)
+lcoe$component <- energypal_sort(lcoe$component, "cost_structure", palette = "costs",
+                                 direction = -1)
+
+ggplot(lcoe, aes(technology, usd_mwh, fill = component)) +
+  geom_col() +
+  scale_fill_energy(palette = "costs", label_style = "short") +
+  labs(x = NULL, y = "USD/MWh", fill = NULL) +
+  theme_minimal()
+```
+
+<img src="man/figures/README-costs-1.png" alt="" width="100%" />
+
+## Nested scale
+
+`energypal_scale()` returns the hierarchy of a discrete palette, with
+its aliases, as a `NestedScale` of the
+[nestedscales](https://github.com/optimal2050/nestedscales) package. The
+scale has three frames (group, carrier and fuel) and resolves labels at
+any of them.
+
+``` r
+s <- energypal_scale("carriers")
+nestedscales::scale_frames(s)
+#> [1] "group"   "carrier" "fuel"
+nestedscales::scale_members(s, "group")
+#> [1] "FossilFuels" "Renewable"   "Nuclear"     "Electricity" "Heat"       
+#> [6] "Synthetic"   "Storage"     "Other"
+nestedscales::scale_match(s, c("nat gas", "Lignite", "PV"))
+#>     label   frame    member method candidates
+#> 1 nat gas carrier FossilGas  alias       <NA>
+#> 2 Lignite    fuel   Lignite  exact       <NA>
+#> 3      PV carrier     Solar  alias       <NA>
+```
+
+## Custom palettes
 
 ``` r
 p <- energypal_create(c(Coal = "#4E4E4E", Gas = "#2E86AB"), name = "myproject")
 f <- tempfile(fileext = ".yml")
-energypal_write(p, f)              # hand-editable YAML
+energypal_write(p, f)
 energypal_colors("Coal", file = f)
 #>      Coal 
 #> "#4E4E4E"
 ```
 
-Entries start as bare colours and can be expanded in place with labels
-and aliases, so the matcher learns your vocabulary without any code.
+An entry starts as a bare colour and can be extended in the file with
+labels and aliases, which the matcher then uses.
 
-## Learn more
+## Further reading
 
 ``` r
-vignette("getting-started", package = "energypal")  # the feature tour
+vignette("getting-started", package = "energypal")  # overview of the functions
 vignette("palettes", package = "energypal")         # every palette, with sources
 ```
 
 ## Licence
 
-Apache 2.0 for the code.
+The code is licensed under Apache 2.0.
 
-Palettes are content, and each carries its own terms in `meta.license` —
-the Global Wind Atlas and Global Solar Atlas scales are CC BY with
-required citations, EIA and EPA are US federal works in the public
-domain, and the rest are energypal’s own. `inst/NOTICE` summarises them;
+Palettes are content, and each states its terms in `meta.license`. The
+Global Wind Atlas and Global Solar Atlas scales and the Our World in
+Data palette are CC BY and require a citation. The EIA and EPA palettes
+follow US federal works in the public domain. The IPCC palette
+approximates a published figure, which may be reproduced with
+acknowledgement. The PyPSA-Eur colours are published under CC0. The
+`carriers`, `technologies`, `costs` and `combined_shades` colours are
+energypal’s own. `inst/NOTICE` summarises the terms, and
 `vignette("palettes")` shows each palette with its provenance.
 
-Palettes named after a published source approximate its appearance for
-compatibility and are titled accordingly. energypal is not affiliated
-with, sponsored by, or endorsed by any of the organisations named.
+A palette named after a published source approximates the appearance of
+that source for compatibility and is titled accordingly. energypal is
+not affiliated with, sponsored by, or endorsed by any of the
+organisations named.

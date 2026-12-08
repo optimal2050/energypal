@@ -30,11 +30,26 @@ are authoritative.
                       CC BY 4.0 - attribution required.
                       https://creativecommons.org/licenses/by/4.0/
 
-  eia, epa            Colours approximated from US federal agency figures.
+  eia, epa_ghg        Colours approximated from US federal agency figures.
+                      Public domain (17 U.S.C. 105).
+
+  epa_generation      Colours of the EPA Power Profiler fuel mix chart.
                       Public domain (17 U.S.C. 105).
 
   ipcc                Colours approximated from IPCC AR6 WGIII Ch.3 Fig 3.8.
                       IPCC material may be reproduced with acknowledgement.
+
+  pypsa               Colours reproduced from the PyPSA-Eur plotting
+                      configuration (config/plotting.default.yaml), which
+                      its authors publish under CC0 1.0.
+                      https://github.com/PyPSA/pypsa-eur
+
+  costs               energypal's own colours. Not reproduced from any
+                      published figure.
+
+  combined_shades     energypal's own colours: the carriers and technologies
+                      colours, with every entry beneath a carrier a shade of
+                      it.
 
   windatlas_speed     Approximated after the Global Wind Atlas.
                       CC BY 4.0 IGO - attribution required, and the GWA terms
