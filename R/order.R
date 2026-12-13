@@ -69,7 +69,7 @@
 # Order by a sequence of ids, keeping each family together.
 #
 # Orderings are declared at carrier level - carbon_intensity names nine entries -
-# but a palette holds 93, most of them subtypes. An entry the sequence does not
+# but a palette holds 97, most of them subtypes. An entry the sequence does not
 # name sorts with its nearest named ancestor, immediately after it, so
 # FossilCoal is followed by Anthracite, Bituminous and the rest rather than the
 # coal family being scattered. Entries with no named ancestor go last, in file
@@ -159,7 +159,7 @@
 #' @export
 energypal_orders <- function(palette = NULL, file = NULL) {
   spec <- energypal_spec(palette = palette, file = file)
-  tab <- .palette_table(spec, palette %||% "carriers")
+  tab <- .palette_table(spec, palette %||% getOption("energypal.palette", "carriers"))
 
   declared <- .spec_orders(spec)
   rows <- list()
@@ -197,4 +197,48 @@ energypal_orders <- function(palette = NULL, file = NULL) {
   out <- do.call(rbind, rows)
   rownames(out) <- NULL
   out
+}
+
+#' Order data labels by a palette ordering
+#'
+#' Returns the labels of a dataset as a factor whose levels follow an ordering
+#' of the palette. The labels are resolved with [energypal_match()], so they
+#' may be written as in the data. A label that cannot be resolved, or that the
+#' ordering does not reach, is placed last.
+#'
+#' ggplot2 stacks bars and areas in the order of the factor levels, and the
+#' discrete scales keep that order when `order` is not given, so a factor from
+#' this function arranges the stack and the legend alike. The `order` argument
+#' of [scale_fill_energy()] arranges the legend only.
+#'
+#' @section Presentation only:
+#' Orderings arrange legends and chart series. They are not model inputs and
+#' must not be used in calculations; see [energypal_orders()].
+#'
+#' @param x Character vector or factor of labels. For a factor, its levels are
+#'   reordered and its values kept.
+#' @param order A declared ordering such as `"carbon_intensity"`, a numeric
+#'   property, a computed ordering, or a character vector of entry ids. See
+#'   [energypal_orders()].
+#' @param palette Name of a built-in or registered palette. Defaults to the
+#'   `energypal.palette` option, or `"carriers"`.
+#' @param file Path to a palette file, taking precedence over `palette`.
+#' @param direction `1` (default) or `-1` to reverse the order.
+#'
+#' @return A factor of the same length as `x`, with one level per distinct
+#'   label in palette order.
+#' @examples
+#' energypal_sort(c("Wind", "Coal", "Natural Gas", "Solar", "Coal"),
+#'                order = "carbon_intensity")
+#'
+#' energypal_sort(c("Fuel", "Investment", "Fixed O&M"),
+#'                order = "cost_structure", palette = "costs")
+#' @seealso [energypal_orders()], [scale_fill_energy()]
+#' @export
+energypal_sort <- function(x, order, palette = NULL, file = NULL, direction = 1) {
+  if (!is.character(x) && !is.factor(x)) {
+    stop("`x` must be a character vector or a factor.", call. = FALSE)
+  }
+  lv <- if (is.factor(x)) levels(x) else unique(x[!is.na(x)])
+  factor(as.character(x), levels = .order_levels(lv, palette, file, order, direction))
 }

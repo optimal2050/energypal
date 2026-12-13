@@ -16,7 +16,8 @@ energypal_colors(
   warn = TRUE,
   gradient = FALSE,
   spread = 0.1,
-  along = c("lightness", "chroma")
+  along = c("lightness", "chroma"),
+  backup_palette = NULL
 )
 
 energypal_colours(
@@ -30,11 +31,12 @@ energypal_colours(
   warn = TRUE,
   gradient = FALSE,
   spread = 0.1,
-  along = c("lightness", "chroma")
+  along = c("lightness", "chroma"),
+  backup_palette = NULL
 )
 }
 \arguments{
-\item{sources}{Character vector of labels from your data. Repeats are allowed;
+\item{sources}{Character vector of labels from the data. Repeats are allowed;
 the result has one row per distinct label.}
 
 \item{palette}{Name of a built-in or registered palette. Defaults to the
@@ -50,7 +52,9 @@ otherwise any of \code{"exact"}, \code{"canonical"}, \code{"alias"}, \code{"fuzz
 (default \code{"#999999"}).}
 
 \item{case_sensitive}{Logical; if \code{TRUE} the exact stage respects case
-(default \code{FALSE}). Later stages are case-insensitive by construction.}
+(default \code{FALSE}). Later stages are case-insensitive by construction.
+Where entry names differ only in case, a label written exactly as one of
+them matches that one either way.}
 
 \item{max_distance}{Maximum normalised edit distance for the fuzzy stage,
 between 0 and 1 (default \code{0.4}).}
@@ -61,23 +65,28 @@ between 0 and 1 (default \code{0.4}).}
 \item{gradient}{Logical; when several labels resolve to the \emph{same} carrier,
 spread them into distinct shades of that carrier's colour instead of
 drawing them identically (default \code{FALSE}). Grouping is by resolved carrier,
-not by colour, so two carriers that happen to share a hex stay separate.}
+not by colour, so two carriers with the same hex code stay separate.}
 
 \item{spread, along}{Passed to \code{\link[=energypal_gradient]{energypal_gradient()}} when \code{gradient = TRUE}.}
+
+\item{backup_palette}{Optional character vector of palette names. A label
+that \code{palette} leaves without a colour, because it does not publish the
+entry or does not resolve the label, is matched against each of these in
+turn, and the first colour found is used.}
 }
 \value{
 A character vector of colours, the same length and order as
 \code{sources}, named by the input labels.
 }
 \description{
-Maps the source labels in your data straight to colours, resolving them
-against a palette with \code{\link[=energypal_match]{energypal_match()}}. Labels that cannot be
-resolved get \code{unmapped_color}.
+Maps the source labels of a dataset to colours, resolving them against a
+palette with \code{\link[=energypal_match]{energypal_match()}}. Labels that cannot be resolved receive
+\code{unmapped_color}.
 }
 \examples{
 energypal_colors(c("Coal", "Natural Gas", "Solar", "Wind"))
 
-# messy labels resolve too
+# labels in other spellings resolve as well
 energypal_colors(c("coal power", "nat gas", "solar pv", "COAL1"))
 
 # a different published palette, same labels
@@ -86,8 +95,12 @@ energypal_colors(c("Coal", "Natural Gas"), palette = "ipcc")
 # several series per carrier: three coal shades, one solar
 energypal_colors(c("COAL1", "COAL2", "COAL3", "SOLAR_NY"), gradient = TRUE)
 
-# anything unresolved is visibly grey rather than silently wrong
+# an unresolved label receives the fallback grey
 energypal_colors(c("Coal", "Flux Capacitor"))
+
+# wind and solar from the default palette, where the first publishes none
+energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
+                 backup_palette = "carriers")
 }
 \seealso{
 \code{\link[=energypal_match]{energypal_match()}} to see how each label was resolved,

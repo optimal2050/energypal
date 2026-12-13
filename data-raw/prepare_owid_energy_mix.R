@@ -14,7 +14,7 @@ raw <- read.csv(tmp, check.names = FALSE)
 keep_countries <- c("United States", "China", "India", "Germany", "France", "Brazil", "Australia")
 raw <- subset(raw, country %in% keep_countries)
 
-# Keep recent years (last 3 available with non-missing electricity shares)
+# Keep recent years (last 25 available with non-missing electricity shares)
 share_cols <- c("coal_share_elec","gas_share_elec","oil_share_elec","nuclear_share_elec",
                "hydro_share_elec","wind_share_elec","solar_share_elec","biofuel_share_elec",
                "other_renewables_share_elec_exc_biofuel")

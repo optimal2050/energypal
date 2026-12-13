@@ -12,6 +12,7 @@
 meta:
   name: carriers
   title: Energy carriers
+  levels: [category, carrier, type]
   source: IPCC 2006 Guidelines, IEA World Energy Balances, EIA fuel categories
   url: https://www.ipcc-nggip.iges.or.jp/public/2006gl/
   license: >
@@ -47,7 +48,7 @@ orders:
       flexibility is plant- and system-specific.
     _source: "IEA World Energy Outlook generation-stack conventions"
     _order: [FossilGas, FossilOil, FossilCoal, Bioenergy, Nuclear, Geothermal,
-             Hydro, Storage, Wind, Solar]
+             Hydro, Wind, Solar]
 
   merit_order:
     _note: >
@@ -70,11 +71,11 @@ orders:
     _note: >
       Presentation only. Groups by how output is set, for drawing a generation
       stack from the bottom: fixed (must-run, flat), then firm (dispatchable on
-      demand), then variable (weather-driven). Not an operational ranking; a
-      carrier holds plants of more than one kind.
+      demand), then variable (weather-driven).
+      Not an operational ranking; a carrier holds plants of more than one kind.
     _source: "Conventional baseload / dispatchable / variable grouping; indicative only"
     _order: [Nuclear, Geothermal, FossilCoal, Bioenergy, Hydro, FossilGas,
-             FossilOil, Storage, Wind, Solar]
+             FossilOil, Wind, Solar]
 
 # Numeric properties. Provenance is declared once here; values sit on the
 # entries below as `_carbon_intensity:`.
@@ -97,58 +98,65 @@ properties:
 
 colors:
   FossilFuels:
-    _color: "#555555"  # Aggregate fossil group color (neutral dark gray)
+    _color: "#2A3139"  # Aggregate fossil group color (dark slate)
     _short: Fossil
     _long: Fossil Fuels
     _aliases: [fossil, fossil fuels, fossil energy]
     _taxonomy_source: "IPCC 2006 Guidelines for National Greenhouse Gas Inventories, Vol. 2 (Energy), fuel classification"
     FossilCoal:
-      _color: "#2C2C2C"
+      _color: "#4A5560"
       _short: Coal
-      _long: Coal
+      _long: Coal and Coal Products
       _aliases: [coal, hard coal, steam coal, thermal coal, coal power, coal fired]
       _carbon_intensity: 820
       subtypes:
-        Anthracite: "#1E1E1E"
-        Bituminous: "#343434"
-        SubBituminous: "#4A4A4A"
-        Lignite: "#5C5C5C"
-        Coke: "#3A3A3A"
-        OtherFossilCoal: "#2C2C2C"
+        Anthracite: {_color: "#1A1E22", _short: "Anthracite", _long: "Anthracite"}
+        Bituminous: {_color: "#2D343B", _short: "Bituminous", _long: "Bituminous Coal"}
+        SubBituminous: {_color: "#404A54", _short: "Sub-bit.", _long: "Sub-bituminous Coal"}
+        Lignite: {_color: "#505C68", _short: "Lignite", _long: "Lignite"}
+        Coke: {_color: "#323A42", _short: "Coke", _long: "Coke Oven Coke"}
+        Peat: {_color: "#5C6875", _short: "Peat", _long: "Peat and Peat Products"}
+        OtherFossilCoal: {_color: "#868E95", _short: "Other", _long: "Other Coal"}
     FossilOil:
       _color: "#8B4513"
       _short: Oil
-      _long: Oil
-      _aliases: [oil, petroleum, crude, crude oil, fuel oil, diesel, gasoline, petrol,
-                 jet fuel, kerosene, lpg, ngl, liquid fuels]
+      _long: Oil and Oil Products
+      _aliases: [oil, petroleum, oil products, petroleum products,
+                 refined products, distillate fuel oil, petrol, kerosene,
+                 liquid fuels]
       _carbon_intensity: 650
       subtypes:
-        Crude: "#8B4513"
-        ResidualFuelOil: "#7A3E12"
-        DistillateFuelOil: "#9A4F19"
-        MotorGasoline: "#A85A1F"
-        JetFuel: "#95501B"
-        LPG_NGL: "#B16528"
-        OtherFossilOil: "#8B4513"
+        # extracted
+        Crude: {_color: "#8B4513", _short: "Crude", _long: "Crude Oil"}
+        NGL: {_color: "#7A3E12", _short: "NGL", _long: "Natural Gas Liquids"}
+        OilShaleAndSands: {_color: "#6E3A12", _short: "Oil Shale", _long: "Oil Shale and Oil Sands"}
+        # refined, or made from coal or gas
+        ResidualFuelOil: {_color: "#96501B", _short: "Fuel Oil", _long: "Residual Fuel Oil"}
+        Diesel: {_color: "#A05A22", _short: "Diesel", _long: "Gas/Diesel Oil"}
+        MotorGasoline: {_color: "#AC642A", _short: "Gasoline", _long: "Motor Gasoline"}
+        JetFuel: {_color: "#B86F34", _short: "Jet Fuel", _long: "Jet Fuel and Kerosene"}
+        LPG: {_color: "#C47B40", _short: "LPG", _long: "Liquefied Petroleum Gases"}
+        SyntheticLiquids: {_color: "#9C4E17", _short: "Synthetic", _long: "Synthetic Liquids (Coal, Gas)"}
+        OtherFossilOil: {_color: "#DBAB90", _short: "Other", _long: "Other Oil Products"}
     FossilGas:
       _color: "#4682B4"
       _short: Gas
       _long: Natural Gas
       # CCGT/OCGT are how plant-level datasets normally name gas capacity, and
-      # the technologies palette already knows them; the carriers taxonomy
+      # the processes palette already knows them; the carriers taxonomy
       # should not be the one that fails on real fleet data.
       _aliases: [gas, natural gas, nat gas, ng, methane, ch4, fossil gas, lng, cng,
                  ccgt, ocgt, combined cycle, open cycle, gas turbine]
       _carbon_intensity: 490
       subtypes:
-        NaturalGas: "#4682B4"
-        ShaleGas: "#4F8CBE"
-        TightGas: "#5A96C8"
-        LNG: "#639FD1"
-        AssociatedGas: "#6DA8DB"
-        OtherFossilGas: "#4682B4"
+        ConventionalGas: {_color: "#4682B4", _short: "Conventional", _long: "Conventional Natural Gas"}
+        ShaleGas: {_color: "#4F8CBE", _short: "Shale", _long: "Shale Gas"}
+        TightGas: {_color: "#5A96C8", _short: "Tight", _long: "Tight Gas"}
+        LNG: {_color: "#639FD1", _short: "LNG", _long: "Liquefied Natural Gas"}
+        AssociatedGas: {_color: "#6DA8DB", _short: "Associated", _long: "Associated Gas"}
+        OtherFossilGas: {_color: "#ACD0F0", _short: "Other", _long: "Other Natural Gas"}
   Renewable:
-    _color: "#0FAF3F"  # Aggregate renewable green
+    _color: "#24583F"  # Aggregate renewable green (dark pine)
     _short: RE
     _long: Renewables
     _aliases: [renewable, renewables, renewable energy, re]
@@ -166,20 +174,14 @@ colors:
         Ethanol: "#3DCB3D"
         Biodiesel: "#40D240"
         Waste: "#4AA04A"
-        OtherBioenergy: "#228B22"
+        OtherBioenergy: {_color: "#B3ECAF", _short: "Other", _long: "Other Bioenergy"}
     Hydro:
       _color: "#0080FF"
       _short: Hydro
-      _long: Hydroelectric Power
+      _long: Hydro
       _aliases: [hydro, hydropower, hydroelectric, hydroelectricity, water power,
                  run of river]
       _carbon_intensity: 24
-      subtypes:
-        LargeHydro: "#0080FF"
-        SmallHydro: "#3399FF"
-        RunOfRiver: "#1A8BFF"
-        PumpedStorage: "#20B2AA"
-        OtherHydro: "#0080FF"
     Wind:
       _color: "#87CEEB"
       _short: Wind
@@ -187,58 +189,42 @@ colors:
       _aliases: [wind, wind power, wind energy, onshore wind, offshore wind,
                  wind turbine]
       _carbon_intensity: 11
-      subtypes:
-        Onshore: "#87CEEB"
-        Offshore: "#6BB7D6"
-        OtherWind: "#87CEEB"
     Solar:
-      _color: "#FFA500"
+      _color: "#FFD700"
       _short: Solar
       _long: Solar
       _aliases: [solar, pv, photovoltaic, photovoltaics, solar pv, solar power,
-                 solar energy]
+                 solar energy, solar thermal, csp, concentrated solar power,
+                 concentrating solar power]
       _carbon_intensity: 48
-      subtypes:
-        SolarPV: "#FFA500"
-        CSP: "#FFB347"
-        SolarThermal: "#FFC166"
-        OtherSolar: "#FFA500"
     Geothermal:
-      _color: "#CD853F"
+      _color: "#A4243B"
       _short: Geo
       _long: Geothermal
       _aliases: [geothermal, geo, hydrothermal, egs, ground source]
       _carbon_intensity: 38
-      subtypes:
-        Hydrothermal: "#CD853F"
-        EGS: "#B27336"
-        OtherGeothermal: "#CD853F"
+    Ocean:
+      _color: "#006D8F"
+      _short: Ocean
+      _long: Ocean Energy
+      _aliases: [ocean, ocean energy, marine, marine energy, ocean power, wave,
+                 tidal]
     OtherRenewables:
       _color: "#32CD32"
       _short: Other RE
       _long: Other Renewables
-      _aliases: [other renewables, other renewable, wave, tidal, marine, ocean]
-      subtypes:
-        Wave: "#2EBB2E"
-        Tidal: "#28A828"
-        OceanThermal: "#249624"
-        OtherOtherRenewables: "#32CD32"
+      _aliases: [other renewables, other renewable]
   Nuclear:
-    _color: "#FFD700"  # Aggregate nuclear (matches core nuclear color)
+    _color: "#FFA500"  # Aggregate nuclear (the nuclear carrier colour)
     _short: Nuclear
     _long: Nuclear
     _taxonomy_source: "IEA World Energy Balances"
     Nuclear:
-      _color: "#FFD700"
+      _color: "#FFA500"
       _short: Nuclear
       _long: Nuclear
       _aliases: [nuclear, nuclear power, nuclear energy, uranium, atomic]
       _carbon_intensity: 12
-      subtypes:
-        PWR: "#FFD700"
-        BWR: "#E6C300"
-        SMR: "#D4B000"
-        OtherNuclear: "#FFD700"
   Electricity:
     _color: "#1F4BA8"  # Placeholder electricity energy carrier color (review)
     _short: Elec
@@ -252,21 +238,21 @@ colors:
       subtypes: {}
       # No subtypes defined; placeholder Other removed as not applicable
   Heat:
-    _color: "#CC5500"  # Placeholder heat carrier color (review / adjust for contrast)
+    _color: "#D62828"  # Placeholder heat carrier color (review / adjust for contrast)
     _short: Heat
     _long: Heat
     _taxonomy_source: "IEA World Energy Balances (secondary energy carrier)"
     Heat:
-      _color: "#CC5500"
+      _color: "#D62828"
       _short: Heat
       _long: Heat
       _aliases: [heat, heating, district heat, district heating]
       subtypes: {}
       # No subtypes defined; placeholder Other removed as not applicable
   Synthetic:
-    _color: "#B06A23"  # Aggregate synthetic fuels family (warm brown-orange)
-    _short: Synthetic
-    _long: Synthetic Fuels
+    _color: "#E0707F"  # Hydrogen and the fuels made from it (coral)
+    _short: H2 & Deriv.
+    _long: Hydrogen and Derivatives
     _aliases: [synthetic, power to x, ptx]
     _taxonomy_source: "energypal extension - no equivalent branch in the cited sources"
     Hydrogen:
@@ -284,45 +270,23 @@ colors:
         GreyHydrogen: "#7F9FAA"
         PinkHydrogen: "#C26FBF"
         TurquoiseHydrogen: "#1CA6A6"
-        OtherHydrogen: "#00B5E2"
-    HydrogenDerivatives:
-      _color: "#008FB4"
-      _short: H2 Deriv.
-      _long: Hydrogen Derivatives
-      _aliases: [hydrogen derivatives, ammonia, nh3, lohc]
+        BlackHydrogen: {_color: "#36404A", _aliases: [brown hydrogen]}
+        OtherHydrogen: {_color: "#93DBF6", _short: "Other", _long: "Other Hydrogen"}
+    HydrogenBasedFuels:
+      _color: "#E0707F"
+      _short: H2 Fuels
+      _long: Hydrogen-based Fuels
+      _aliases: [hydrogen based fuels, hydrogen derivatives, synthetic fuels, synfuels,
+                 e-fuels, efuels, ammonia, nh3, lohc, e-methane, e-methanol,
+                 e-diesel, e-jet]
       subtypes:
-        Ammonia: "#008FB4"
-        MethanolSynthetic: "#27A7C8"
-        LOHC: "#1E8296"
-        OtherHydrogenDerivatives: "#008FB4"
-    SyntheticFuels:
-      _color: "#B5651D"
-      _short: SynFuels
-      _long: Synthetic Fuels
-      _aliases: [synthetic fuels, synfuels, e-fuels, efuels, e-methane, e-methanol,
-                 e-diesel, e-jet, ft liquids]
-      subtypes:
-        eMethane: "#C27730"
-        eMethanol: "#CE8542"
-        eDiesel: "#A85915"
-        eJetFuel: "#9E5210"
-        FT_Liquids: "#B06A23"
-        OtherSyntheticFuels: "#B5651D"
-  Storage:
-    _color: "#9370DB"  # Standalone storage category (moved from Other)
-    _short: Storage
-    _long: Energy Storage
-    _taxonomy_source: "energypal extension - no equivalent branch in the cited sources"
-    Storage:
-      _color: "#9370DB"
-      _short: Storage
-      _long: Energy Storage
-      _aliases: [storage, energy storage, battery, batteries, thermal storage]
-      subtypes:
-        Battery: "#9370DB"
-        Hydrogen: "#8A67D2"
-        ThermalStorage: "#7E5BC6"
-        OtherStorage: "#9370DB"
+        Ammonia: "#C94F61"
+        eMethane: "#E68A97"
+        eMethanol: "#EBA3AD"
+        eDiesel: "#DC5F70"
+        eJetFuel: "#DA5265"
+        LOHC: "#F0B9C1"
+        OtherHydrogenBasedFuels: {_color: "#FFDBE2", _short: "Other", _long: "Other Hydrogen-based Fuels"}
   Other:
     _color: "#808080"  # Aggregate other / miscellaneous group
     _short: Other
@@ -338,7 +302,7 @@ colors:
 
 # ---------------------------------------------------------------------------
 # Origin of this file, carried over from the single hierarchical palette that
-# carriers.yml and technologies.yml were split out of. Kept verbatim apart from
+# carriers.yml and processes.yml were split out of. Kept verbatim apart from
 # the licence line, which is superseded: the package is Apache 2.0 and each
 # palette states its own content terms in `meta.license` above.
 #

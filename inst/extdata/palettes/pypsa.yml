@@ -1,0 +1,142 @@
+# PyPSA-Eur technologies palette
+#
+# The carrier colours of the PyPSA-Eur workflow, keyed by its carrier slugs
+# (onwind, offwind-ac, solar-hsat, ...) with PyPSA's own long names as
+# aliases. Colours are reproduced verbatim from the workflow's plotting
+# configuration so figures drawn from converted models (e.g. the reneuro
+# pypsa_eur_* family) match PyPSA-Eur publications.
+#
+# References:
+#   PyPSA-Eur config/plotting.default.yaml (`plotting: tech_colors`)
+#   https://github.com/PyPSA/pypsa-eur
+
+meta:
+  name: pypsa
+  title: PyPSA-Eur technologies
+  source: PyPSA-Eur `plotting.default.yaml` `tech_colors`
+  url: https://github.com/PyPSA/pypsa-eur
+  license: >
+    Colours reproduced from PyPSA-Eur's plotting configuration
+    (config/plotting.default.yaml, published under CC0 1.0). The taxonomy is the
+    PyPSA-Eur electricity-sector carrier vocabulary, extending the
+    `carriers` taxonomy so generic labels stay recognised.
+  version: "0.1.0"
+  extends: carriers
+
+orders:
+  dispatch:
+    _note: >
+      Presentation only. Conventional order for drawing a generation stack,
+      firm and must-run first, variable renewables last. Not an operational
+      ranking.
+    _source: "PyPSA-Eur / IEA generation-stack drawing conventions"
+    _order: [nuclear, lignite, coal, CCGT, OCGT, oil, waste, biomass,
+             geothermal, hydro, ror, onwind, offwind-ac, offwind-dc,
+             offwind-float, solar, solar-hsat]
+
+colors:
+  onwind:
+    _color: "#235ebc"
+    _short: Onshore Wind
+    _long: Onshore Wind
+    _aliases: [onshore wind, e_onwind]
+  offwind-ac:
+    _color: "#6895dd"
+    _short: Offshore Wind (AC)
+    _long: Offshore Wind (AC)
+    _aliases: [offwind, offshore wind, offshore wind (ac), e_offwind_ac]
+  offwind-dc:
+    _color: "#74c6f2"
+    _short: Offshore Wind (DC)
+    _long: Offshore Wind (DC)
+    _aliases: [offshore wind (dc), e_offwind_dc]
+  offwind-float:
+    _color: "#b5e2fa"
+    _short: Offshore Wind (Float)
+    _long: Floating Offshore Wind
+    _aliases: [offshore wind (float), floating wind, e_offwind_float]
+  solar:
+    _color: "#f9d002"
+    _short: Solar
+    _long: Solar PV
+    _aliases: [solar pv, pv, e_solar]
+  solar-hsat:
+    _color: "#fdb915"
+    _short: Solar HSAT
+    _long: Solar PV (single-axis tracking)
+    _aliases: [solar hsat, tracking pv, e_solar_hsat]
+  ror:
+    _color: "#3dbfb0"
+    _short: Run of River
+    _long: Run of River
+    _aliases: [run of river, e_ror]
+  hydro:
+    _color: "#298c81"
+    _short: Hydro
+    _long: Reservoir Hydro
+    _aliases: [hydro reservoir, hydroelectricity, e_hydro]
+  PHS:
+    _color: "#51dbcc"
+    _short: PHS
+    _long: Pumped Hydro Storage
+    _aliases: [pumped hydro, pumped hydro storage, stg_phs]
+  battery:
+    _color: "#ace37f"
+    _short: Battery
+    _long: Battery Storage
+    _aliases: [battery storage, stg_battery]
+  nuclear:
+    _color: "#ff8c00"
+    _short: Nuclear
+    _long: Nuclear
+    _aliases: [e_nuclear]
+  coal:
+    _color: "#545454"
+    _short: Coal
+    _long: Hard Coal
+    _aliases: [hard coal, e_coal]
+  lignite:
+    _color: "#826837"
+    _short: Lignite
+    _long: Lignite
+    _aliases: [e_lignite]
+  CCGT:
+    _color: "#a85522"
+    _short: CCGT
+    _long: Combined-Cycle Gas
+    _aliases: [combined-cycle gas, e_ccgt]
+  OCGT:
+    _color: "#e0986c"
+    _short: OCGT
+    _long: Open-Cycle Gas
+    _aliases: [open-cycle gas, e_ocgt]
+  gas:
+    _color: "#e05b09"
+    _short: Gas
+    _long: Natural Gas (fuel)
+    _aliases: [natural gas fuel, fossil gas]
+  oil:
+    _color: "#c9c9c9"
+    _short: Oil
+    _long: Oil
+    _aliases: [e_oil]
+  biomass:
+    _color: "#baa741"
+    _short: Biomass
+    _long: Solid Biomass
+    _aliases: [solid biomass, e_biomass]
+  geothermal:
+    _color: "#ba91b1"
+    _short: Geothermal
+    _long: Geothermal
+    _aliases: [e_geothermal]
+  waste:
+    _color: "#e3d37d"
+    _short: Waste
+    _long: Waste-to-Energy
+    _aliases: [waste-to-energy, e_waste]
+  electricity:
+    _color: "#110d63"
+    _short: Electricity
+    _long: Electricity
+    _aliases: [elc]

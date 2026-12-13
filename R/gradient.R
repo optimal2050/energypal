@@ -6,7 +6,7 @@
 #
 # The spread is done in OKLAB, symmetrically around the base colour. The earlier
 # implementation moved HSV `value` upward only, clamped at 1, so any bright
-# carrier collapsed: Solar (#FFA500) and Nuclear (#FFD700) returned one colour
+# carrier collapsed: Solar (#FFD700) and Nuclear (#FFA500) returned one colour
 # for every requested variation, silently. Symmetry is what fixes it - there is
 # always room in at least one direction.
 
@@ -74,12 +74,12 @@
 #'   of the base (default `0.10`). Larger values are more distinguishable but
 #'   drift further from the carrier's identity.
 #' @param along What to vary: `"lightness"` (default) or `"chroma"`. Hue is
-#'   never varied — it is what makes the colour recognisable as that carrier.
+#'   never varied, because it identifies the carrier.
 #'
 #' @return A character vector of `n` hex colours, dark to light.
 #' @examples
-#' # bright colours no longer collapse
-#' energypal_gradient("#FFD700", n = 5)   # nuclear yellow
+#' # bright and dark colours both yield distinct shades
+#' energypal_gradient("#FFD700", n = 5)   # solar yellow
 #' energypal_gradient("#2C2C2C", n = 5)   # coal near-black
 #'
 #' # vary saturation instead
@@ -118,8 +118,8 @@ energypal_gradient <- function(color, n = 3, spread = 0.10,
 }
 
 # Spread each group of labels sharing a carrier into shades of its colour.
-# Grouping is by matched carrier id, not by hex: FossilCoal and OtherFossilCoal
-# are both #2C2C2C but are different carriers and must not be merged.
+# Grouping is by matched carrier id, not by hex: FossilOil and Crude
+# share a colour but are different entries and must not be merged.
 .apply_gradient <- function(cols, matched, spread, along) {
   ok <- !is.na(matched)
   if (!any(ok)) return(cols)

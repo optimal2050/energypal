@@ -1,0 +1,105 @@
+# Sheet: the palettes, and nothing else. Page 1 is the palettes of published
+# sources, each on rows of its own with the source's labels, with the costs
+# tree beside them, and the continuous scales underneath; the ribbons take
+# the height the page has. Page 2 is the carriers tree in one column and the
+# processes tree in two. Tree titles are hidden (col.main = NA): the panel
+# title names the palette.
+# Figures are drawn at the width they are shown and at ps 8, as on the
+# `energypal` sheet; trees get about 0.135 in per row, the height at which
+# their labels reach full size, and somewhat less on page 2. Panels that
+# share a band are given one `height`, and each is drawn at the proportions
+# of its box (the builder trims a figure's blank margins before placing it).
+title: The palettes
+subtitle: 'Every palette of the package'
+accent: '#1B7F79'
+pages: 2
+base: 7.4
+names_only: true
+setup: |
+  # continuous palettes as stripes, breaks labelled underneath
+  ramp_rows <- function(palettes) {
+    n <- length(palettes)
+    par(ps = 8, mai = c(0.02, 1.0, 0.02, 0.62), xpd = NA)
+    plot.new()
+    plot.window(xlim = c(0, 1), ylim = c(3 * n, 0), xaxs = "i", yaxs = "i")
+    for (r in seq_len(n)) {
+      spec <- energypal_spec(palettes[r])
+      pal <- energypal(palettes[r])
+      brk <- as.numeric(unlist(spec$breaks))
+      k <- length(pal)
+      x <- seq(0, 1, length.out = k + 1)
+      y0 <- 3 * (r - 1) + 0.15
+      y1 <- y0 + 1.95
+      rect(x[-(k + 1)], y0, x[-1], y1, col = pal, border = NA)
+      at <- x[seq_along(brk) + 1]
+      show <- seq_along(brk)
+      segments(at[show], y1, at[show], y1 + 0.12, col = "grey40", lwd = 0.6)
+      text(at[show], y1 + 0.18, format(brk[show], trim = TRUE), adj = c(0.5, 1),
+           cex = 0.8)
+      mtext(palettes[r], side = 2, at = (y0 + y1) / 2, las = 1, line = 0.3, cex = 0.9)
+      mtext(spec$meta$unit, side = 4, at = (y0 + y1) / 2, las = 1, line = 0.3, cex = 0.8)
+    }
+  }
+
+bands:
+  - widths: [2fr, 0.7fr]
+    panels:
+      - title: Published sources
+        items:
+          - figure: |
+              par(ps = 8)
+              energypal_show(c("eia", "epa_generation", "epa_ghg", "ipcc", "owid", "pypsa"),
+                             layout = "rows", ncol = 11)
+            w: 8.05
+            h: 4.62
+            height: 4.58in
+            show_call: false
+            alt: Six palettes of published sources, each on rows of its own with the source's labels
+      - title: Costs
+        items:
+          - figure: |
+              par(ps = 8, col.main = NA)
+              energypal_show_nested("costs", label_style = "short")
+            w: 2.75
+            h: 4.99
+            height: 4.58in
+            show_call: false
+            alt: The costs palette as a tree of cost groups and components
+
+  - widths: [1fr]
+    panels:
+      - title: Continuous
+        items:
+          - figure: ramp_rows(c("windatlas_speed", "solaratlas_ghi", "solaratlas_pvout"))
+            w: 11.03
+            h: 1.9
+            show_call: false
+            alt: The three atlas scales as stripes with their breaks
+
+panels:
+  - break: page
+    band:
+      widths: [1fr, 2fr]
+      panels:
+        - title: Carriers
+          items:
+            - figure: |
+                par(ps = 8, col.main = NA)
+                energypal_show_nested("carriers")
+              w: 3.6
+              h: 7.44
+              height: 6.95in
+              show_call: false
+              alt: The carriers palette as a tree, categories then carriers then types, in one column
+        - title: Processes
+          items:
+            - figure: |
+                par(ps = 8, col.main = NA)
+                energypal_show_nested("processes", ncol = 2)
+              w: 7.2
+              h: 7.3
+              height: 6.95in
+              show_call: false
+              alt: The processes palette as a tree, sectors then processes then variants, in two columns
+
+see_also: [energypal]

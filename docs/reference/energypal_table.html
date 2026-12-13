@@ -11,7 +11,7 @@ scale functions work from, and the most convenient way to inspect a palette."><m
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,11 +19,18 @@ scale functions work from, and the most convenient way to inspect a palette."><m
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/energypal.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-cheat-sheets" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cheat sheets</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-cheat-sheets"><li><a class="dropdown-item" href="../articles/cheatsheet-energypal.html">Colours for energy charts</a></li>
+    <li><a class="dropdown-item" href="../articles/cheatsheet-palettes.html">The palettes</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with energypal</a></li>
-    <li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -87,7 +94,8 @@ otherwise the name of an ordering declared in the palette, the name of a
 numeric property (sorted descending), one of the computed orderings
 <code>"alpha"</code>, <code>"hue"</code>, <code>"lightness"</code>, <code>"chroma"</code>, or an explicit character
 vector of entry names. See <code><a href="energypal_orders.html">energypal_orders()</a></code>.</p>
-<p><strong>Presentation only</strong> — orderings arrange visuals and are not model inputs.</p></dd>
+<p>Orderings are for presentation only: they arrange visuals and are not
+model inputs.</p></dd>
 
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
@@ -112,17 +120,17 @@ available orderings, <code><a href="energypal_info.html">energypal_info()</a></c
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu">energypal_table</span><span class="op">(</span><span class="st">"carriers"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tab</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"level"</span>, <span class="st">"type"</span>, <span class="st">"color"</span>, <span class="st">"label_default"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            name level    type   color label_default</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   FossilFuels     1   group #555555  Fossil Fuels</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    FossilCoal     2 carrier #2C2C2C          Coal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    Anthracite     3 subtype #1E1E1E    Anthracite</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    Bituminous     3 subtype #343434    Bituminous</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 SubBituminous     3 subtype #4A4A4A SubBituminous</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       Lignite     3 subtype #5C5C5C       Lignite</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            name level    type   color          label_default</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   FossilFuels     1   group #2A3139           Fossil Fuels</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    FossilCoal     2 carrier #4A5560 Coal and Coal Products</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    Anthracite     3 subtype #1A1E22             Anthracite</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    Bituminous     3 subtype #2D343B        Bituminous Coal</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 SubBituminous     3 subtype #404A54    Sub-bituminous Coal</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       Lignite     3 subtype #505C68                Lignite</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Only the carrier-level rows</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">energypal_table</span><span class="op">(</span><span class="st">"carriers"</span>, include_groups <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 85</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 59</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Declared properties become columns, and carry their caveat with them</span></span></span>
 <span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu">energypal_table</span><span class="op">(</span><span class="st">"carriers"</span>, include_groups <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>

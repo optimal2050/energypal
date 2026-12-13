@@ -10,7 +10,8 @@
 #     _short:   short display label
 #     _long:    long display label
 #     _aliases: [alternative, labels, ...]
-#     subtypes: {Child: "#RRGGBB"}   leaf children
+#     subtypes: {Child: "#RRGGBB"}   leaf children; a child may also be a map
+#                                    with `_color`, `_short`, `_long`, `_aliases`
 #     Child: {...}                   nested children
 #
 # Flattened columns:
@@ -82,11 +83,19 @@
 
     if (has_subtypes) {
       for (sn in names(subtypes)) {
-        scol <- subtypes[[sn]]
+        # a subtype is a bare colour, or a map with a colour and labels
+        sub <- subtypes[[sn]]
+        own <- function(key) {
+          if (is.list(sub) && !is.null(sub[[key]])) as.character(sub[[key]])[1] else
+            NA_character_
+        }
         rows[[length(rows) + 1L]] <- .node_row(
           name = sn, level = level + 1L, parent = nm,
-          color = if (is.character(scol)) scol[1] else NA_character_,
-          type = "subtype", path = paste0(current_path, ">", sn), branch = branch
+          color = if (is.character(sub)) sub[1] else own("_color"),
+          type = "subtype", path = paste0(current_path, ">", sn), branch = branch,
+          label_short = own("_short"), label_long = own("_long"),
+          aliases = if (is.list(sub) && !is.null(sub$`_aliases`))
+            paste(unlist(sub$`_aliases`), collapse = ";") else NA_character_
         )
       }
     }
@@ -163,7 +172,8 @@
 
   df$label_default <- ifelse(
     !is.na(df$label_long) & nzchar(df$label_long), df$label_long,
-    ifelse(!is.na(df$label_short) & nzchar(df$label_short), df$label_short, df$name)
+    ifelse(!is.na(df$label_short) & nzchar(df$label_short), df$label_short,
+           .id_words(df$name))
   )
   df$palette <- palette_name
   rownames(df) <- NULL
@@ -268,7 +278,7 @@ energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
 #' `energypal_info()` lists what is available.
 #'
 #' By default the result holds the main level of the palette only: the
-#' carriers or technologies, 17 of them for `"carriers"`. The aggregate groups
+#' carriers or processes, 16 of them for `"carriers"`. The aggregate groups
 #' above them (`FossilFuels`, `Renewable`) and the subtypes below
 #' (`Anthracite`, `Lignite`) are available through `include_groups` and
 #' `include_subtypes`. They are excluded by default because a plotting palette
@@ -309,7 +319,7 @@ energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
 #'
 #' @return A named character vector of hex colours.
 #' @examples
-#' # The default carrier palette: 17 colours, one per carrier
+#' # The default carrier palette: 18 colours, one per carrier
 #' energypal()
 #'
 #' # A published report's colours, same identifiers
@@ -374,8 +384,10 @@ energypal <- function(palette = NULL,
 
   name_col <- switch(label_style,
     id = tab$name,
-    short = ifelse(!is.na(tab$label_short) & nzchar(tab$label_short), tab$label_short, tab$name),
-    long = ifelse(!is.na(tab$label_long) & nzchar(tab$label_long), tab$label_long, tab$name),
+    short = ifelse(!is.na(tab$label_short) & nzchar(tab$label_short), tab$label_short,
+                   .id_words(tab$name)),
+    long = ifelse(!is.na(tab$label_long) & nzchar(tab$label_long), tab$label_long,
+                  .id_words(tab$name)),
     default = tab$label_default
   )
 
@@ -397,4 +409,18 @@ energypal <- function(palette = NULL,
     res <- res[seq_len(n)]
   }
   res
+}
+
+# The label of an entry that declares none: its identifier in words. A
+# CamelCase or underscored identifier is split at its word boundaries
+# (`SolarThermal` -> "Solar Thermal", `LNGImportTerminal` -> "LNG Import
+# Terminal", `FT_Liquids` -> "FT Liquids", `eMethane` -> "e-Methane"); any
+# other identifier is its own label.
+.id_words <- function(x) {
+  x <- as.character(x)
+  out <- gsub("_+", " ", x)
+  out <- gsub("([a-z0-9])([A-Z])", "\\1 \\2", out)
+  out <- gsub("([A-Z]+)([A-Z][a-z])", "\\1 \\2", out)
+  out <- sub("^([a-z]) ", "\\1-", out)
+  out
 }

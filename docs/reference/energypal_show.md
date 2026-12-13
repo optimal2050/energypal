@@ -1,9 +1,10 @@
 # Plot energy palettes
 
-Draws a palette so you can look at it. Given several palette names it
-draws them as aligned rows instead, one row per palette and one column
-per entry, which is the quickest way to see how two published colour
-schemes differ.
+Draws the colours of a palette. Given several palette names, it draws
+them as aligned rows, one row per palette and one column per entry,
+which shows how published colour schemes differ. With `layout = "rows"`,
+each discrete palette is drawn on rows of its own instead: a swatch per
+entry, with the label the palette gives it underneath.
 
 ## Usage
 
@@ -15,7 +16,9 @@ energypal_show(
   label_style = c("default", "id", "short", "long"),
   include_groups = FALSE,
   include_subtypes = FALSE,
-  show_hex = TRUE
+  show_hex = TRUE,
+  layout = c("auto", "rows"),
+  ncol = NULL
 )
 ```
 
@@ -25,7 +28,7 @@ energypal_show(
 
   Palette name, or a character vector of names to compare. Defaults to
   the `energypal.palette` option, or `"carriers"`. Pass
-  `energypal_info()$name` to see everything at once.
+  `energypal_info()$name` to draw every palette.
 
 - n:
 
@@ -52,6 +55,18 @@ energypal_show(
   Logical; show the hex code alongside the name in the single-palette
   view (default `TRUE`).
 
+- layout:
+
+  `"auto"` (default) draws a vertical list for one palette and aligned
+  rows for several. `"rows"` draws each discrete palette on rows of its
+  own, labelled in its own words.
+
+- ncol:
+
+  With `layout = "rows"`, the number of swatches in a row; a palette
+  with more entries continues on further rows. `NULL` (default) takes as
+  many as fit at a readable width.
+
 ## Value
 
 Invisibly, the palette(s) drawn: a named colour vector for a single
@@ -72,6 +87,10 @@ energypal_show("carriers")
 
 # Compare published schemes
 energypal_show(c("carriers", "eia", "ipcc", "owid"))
+
+
+# Published schemes one by one, each in its own words
+energypal_show(c("eia", "ipcc", "owid"), layout = "rows")
 
 
 # Everything the package ships

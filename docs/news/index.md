@@ -1,5 +1,87 @@
 # Changelog
 
+## energypal (development version)
+
+- New `pypsa` palette: the PyPSA-Eur carrier colours (onwind,
+  offwind-ac/dc/float, solar, solar-hsat, CCGT, …) reproduced from the
+  workflow’s plotting configuration, with a `dispatch` stacking order;
+  extends the `carriers` taxonomy.
+- The `technologies` palette is renamed `processes`. It holds power
+  generation, transformation and transmission, and the sectors of final
+  demand with their branches. Each process names its carrier (`carrier`
+  column) and has its colour.
+- `carriers`: a resource is one entry, and plant and reactor types are
+  in `processes` only. Storage and trade are no longer carriers.
+  Hydrogen derivatives and synthetic fuels are one carrier.
+- `carriers`: new hydrogen type, black hydrogen (from coal).
+- `processes`: hydrogen production has six routes, from renewable
+  electrolysis to coal gasification, each in the colour of the hydrogen
+  type it yields in `carriers`.
+- `processes`: hydro types are run-of-river and reservoir. Pumped
+  storage is a storage type; pumped, battery and hydrogen storage have
+  colours of their own.
+- A palette names its own levels (`meta.levels`): category, carrier,
+  type for `carriers` (it was group, carrier, fuel); sector, process,
+  variant for `processes`.
+  [`energypal_scale()`](https://optimal2050.github.io/energypal/reference/energypal_scale.md)
+  uses them.
+- A subtype can carry `_short`, `_long` and `_aliases` beside its
+  colour.
+- Colours changed in `carriers` and `processes`: coal is slate, solar
+  yellow, nuclear orange, heat red, geothermal crimson; industry is
+  brick red. Hydro is labelled “Hydro”.
+- An entry without a label is shown with its identifier in words
+  (`SolidBiomass` reads “Solid Biomass”).
+- New `costs` palette for cost components (investment, fixed and
+  variable O&M, fuel, carbon, taxes, subsidies, trade, network,
+  penalty), with a `cost_structure` ordering.
+- The `epa` palette is now the `epa` family: `epa_ghg` (the greenhouse
+  gas inventory palette, formerly `epa`, and the family default, so
+  `"epa"` still resolves to it) and the new `epa_generation`, the
+  generation fuel mix of the EPA Power Profiler, with separate wind,
+  solar and hydro.
+- New `backup_palette` argument in
+  [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md),
+  [`energypal_colors()`](https://optimal2050.github.io/energypal/reference/energypal_colors.md)
+  and the discrete scales: labels the palette leaves without a colour
+  are matched against the backup palettes in turn.
+- New
+  [`energypal_show_nested()`](https://optimal2050.github.io/energypal/reference/energypal_show_nested.md)
+  draws the tree of one or more discrete palettes: a column per level, a
+  row per leaf. `ncol` cuts it between groups, and `link` adds the
+  linked entries of another palette. An ordering applies within each
+  level.
+- [`energypal_show()`](https://optimal2050.github.io/energypal/reference/energypal_show.md)
+  gains `layout = "rows"`: each discrete palette on rows of its own, a
+  swatch per entry with the palette’s own label underneath; `ncol` sets
+  the swatches in a row.
+- The overview vignette is now
+  [`vignette("energypal")`](https://optimal2050.github.io/energypal/articles/energypal.md),
+  the site’s Get started page.
+- `processes`: the Electric Power group has the colour of electricity.
+- New
+  [`energypal_sort()`](https://optimal2050.github.io/energypal/reference/energypal_sort.md)
+  returns data labels as a factor in the order of a palette ordering,
+  which sets the stack order of a chart as well as the legend. The
+  `order` argument of the scales arranges the legend only.
+- [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md):
+  where entry names differ only in case, a label written exactly as one
+  of them matches that one.
+- New
+  [`energypal_scale()`](https://optimal2050.github.io/energypal/reference/energypal_scale.md)
+  returns a palette’s hierarchy, with its aliases, as a `NestedScale` of
+  the nestedscales package (optional, in Suggests).
+- [`energypal_validate()`](https://optimal2050.github.io/energypal/reference/energypal_validate.md)
+  now checks continuous palettes: every stop must be a hex colour, and
+  declared `breaks` must be numeric, strictly increasing and one fewer
+  than the stops.
+- [`energypal_table()`](https://optimal2050.github.io/energypal/reference/energypal_table.md)
+  labels its `palette` column with the `energypal.palette` option when
+  no palette is named.
+- [`energypal_spec()`](https://optimal2050.github.io/energypal/reference/energypal_spec.md)
+  prints its result on the first, uncached call.
+- The citation reports the installed version.
+
 ## energypal 0.1.0
 
 First release.
@@ -53,8 +135,8 @@ First release.
 ### Ordering
 
 - Palettes declare named orderings — `carbon_intensity`,
-  `dispatchability`, `merit_order`, `renewability` — alongside computed
-  ones (`alpha`, `hue`, `lightness`, `chroma`).
+  `dispatchability`, `merit_order`, `renewability`, `firmness` —
+  alongside computed ones (`alpha`, `hue`, `lightness`, `chroma`).
   [`energypal_orders()`](https://optimal2050.github.io/energypal/reference/energypal_orders.md)
   lists them.
 - An ordering declared at carrier level covers the subtypes beneath it:
@@ -152,10 +234,7 @@ First release.
 - Three palettes were dropped for not earning their place: `iea`
   differed from `carriers` in **zero** carrier-level entries, because
   `carriers` was seeded from it; `fossil` and `renewable` differed in
-  one each and only restyled subtypes. They are kept, with the
-  measurements, in `dev/references/`.
-- `dev/references/palette-licences.md` records the terms per source and
-  is what a contributor reads before adding a palette from a new one.
+  one each and only restyled subtypes.
 
 ### Data
 

@@ -21,6 +21,7 @@ scale_fill_energy(
   label_style = c("asis", "id", "short", "long", "default"),
   unmapped_color = "#999999",
   gradient = FALSE,
+  backup_palette = NULL,
   guide = "legend",
   ...
 )
@@ -33,6 +34,7 @@ scale_colour_energy(
   label_style = c("asis", "id", "short", "long", "default"),
   unmapped_color = "#999999",
   gradient = FALSE,
+  backup_palette = NULL,
   guide = "legend",
   ...
 )
@@ -45,6 +47,7 @@ scale_color_energy(
   label_style = c("asis", "id", "short", "long", "default"),
   unmapped_color = "#999999",
   gradient = FALSE,
+  backup_palette = NULL,
   guide = "legend",
   ...
 )
@@ -102,29 +105,36 @@ scale_color_energy_b(
 }
 \arguments{
 \item{palette}{Name of a built-in or registered palette. Defaults to the
-\code{energypal.palette} option, or \code{"carriers"} — except for \verb{_c()} and \verb{_b()},
-which need a continuous palette and default to \code{"windatlas"}.}
+\code{energypal.palette} option, or \code{"carriers"}. The \verb{_c()} and \verb{_b()}
+variants need a continuous palette and default to \code{"windatlas"}.}
 
 \item{file}{Path to a palette file, taking precedence over \code{palette}.}
 
 \item{order}{Legend order. \code{NULL} keeps the data's own order; otherwise a
 declared ordering such as \code{"carbon_intensity"} or \code{"merit_order"}, a
 computed one such as \code{"alpha"}, or an explicit vector. See
-\code{\link[=energypal_orders]{energypal_orders()}}.
+\code{\link[=energypal_orders]{energypal_orders()}}. The argument arranges the legend only: ggplot2
+stacks series in the order of the factor levels, which \code{\link[=energypal_sort]{energypal_sort()}}
+sets from the same orderings.
 
-\strong{Presentation only} — orderings arrange the legend and are not model inputs.}
+Orderings are for presentation only: they arrange the legend and are not
+model inputs.}
 
 \item{direction}{\code{1} (default) or \code{-1} to reverse the order.}
 
 \item{label_style}{How to label the legend: \code{"asis"} (default) keeps the
-labels your data uses; \code{"id"} shows the canonical identifier; \code{"short"},
+labels of the data; \code{"id"} shows the canonical identifier; \code{"short"},
 \code{"long"} and \code{"default"} use the palette's display labels.}
 
 \item{unmapped_color}{Colour for labels the palette cannot resolve
-(default \code{"#999999"}), so they are visibly unmapped rather than silently wrong.}
+(default \code{"#999999"}), which marks them as unmapped.}
 
 \item{gradient}{Logical; shade labels that resolve to the same carrier into
 distinct tones of it (default \code{FALSE}). See \code{\link[=energypal_gradient]{energypal_gradient()}}.}
+
+\item{backup_palette}{Optional character vector of palette names, consulted
+in turn for labels that \code{palette} leaves without a colour. See
+\code{\link[=energypal_match]{energypal_match()}}.}
 
 \item{guide, na.value, ...}{Passed to the underlying ggplot2 scale.}
 
@@ -136,22 +146,22 @@ A ggplot2 scale, to be added to a plot with \code{+}.
 }
 \description{
 Colour the series of a plot from an energy palette. The discrete scale
-resolves whatever labels your data contains — \code{"Coal"}, \code{"nat gas"},
-\code{"COAL1"} — through \code{\link[=energypal_match]{energypal_match()}}, so it works on real data without
-preprocessing. The \verb{_c} and \verb{_b} variants take a continuous palette and give
-a smooth gradient or binned steps.
+resolves the labels of the data, such as \code{"Coal"}, \code{"nat gas"} and
+\code{"COAL1"}, through \code{\link[=energypal_match]{energypal_match()}}, so no preprocessing is required.
+The \verb{_c} and \verb{_b} variants take a continuous palette and give a smooth
+gradient or binned steps.
 }
 \section{Choosing a variant}{
 
 \describe{
-\item{\code{scale_fill_energy()}}{discrete data: carriers, technologies, sectors.}
+\item{\code{scale_fill_energy()}}{discrete data: carriers, processes, sectors.}
 \item{\code{scale_fill_energy_c()}}{continuous data with a smooth ramp.}
 \item{\code{scale_fill_energy_b()}}{continuous data in bins, using the palette's
-own break points unless you override them. This is how resource maps are
-conventionally drawn.}
+own break points unless \code{breaks} is given. Resource maps are
+conventionally drawn in this way.}
 }
 Passing a continuous palette to the discrete scale, or the reverse, is an
-error rather than a silent half-result.
+error.
 }
 
 \examples{
@@ -169,13 +179,15 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     geom_col() +
     scale_fill_energy(palette = "ipcc")
 
-  # order the stack by carbon intensity rather than alphabetically
+  # stack and legend in order of carbon intensity
+  d$source <- energypal_sort(d$source, "carbon_intensity")
   ggplot(d, aes(country, percentage, fill = source)) +
     geom_col() +
-    scale_fill_energy(order = "carbon_intensity")
+    scale_fill_energy()
 }
 }
 \seealso{
 \code{\link[=energypal]{energypal()}} for the palette, \code{\link[=energypal_colors]{energypal_colors()}} for the colours
-alone, \code{\link[=energypal_orders]{energypal_orders()}} for the available orderings.
+alone, \code{\link[=energypal_orders]{energypal_orders()}} for the available orderings, \code{\link[=energypal_sort]{energypal_sort()}}
+to order the data.
 }

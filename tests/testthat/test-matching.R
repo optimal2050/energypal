@@ -7,7 +7,7 @@ test_that("every label in the bundled dataset resolves, in the taxonomy palettes
   # The regression that motivated the rewrite: the package could not colour its
   # own example data, because energypal_colors() used a dead code path.
   src <- unique(owid_energy_mix$source)
-  for (p in c("carriers", "technologies")) {
+  for (p in c("carriers", "processes")) {
     cols <- energypal_colors(src, palette = p, warn = FALSE)
     unresolved <- names(cols)[cols == "#999999"]
     expect_length(unresolved, 0)
@@ -21,7 +21,8 @@ test_that("every label in the bundled dataset is recognised, in every palette", 
   # answer is either a colour or an explicit "the source does not publish this",
   # never a shrug.
   src <- unique(owid_energy_mix$source)
-  for (p in discrete_pals) {
+  # cost components are not energy carriers
+  for (p in setdiff(discrete_pals, "costs")) {
     m <- energypal_match(src, palette = p, warn = FALSE)
     expect_false(any(is.na(m$matched)), info = p)
     expect_true(all(is.na(m$color) == (m$method == "unpublished")), info = p)
@@ -46,8 +47,8 @@ test_that("a carrier the source does not publish comes back unmapped, not borrow
 test_that("each matching stage does its job", {
   expect_identical(energypal_match("Wind")$method, "exact")
   # exact is case-insensitive by default, so canonical is what strips punctuation
-  expect_identical(energypal_match("Solar PV")$method, "canonical")
-  expect_identical(energypal_match("Solar-PV")$method, "canonical")
+  expect_identical(energypal_match("Solid Biomass")$method, "canonical")
+  expect_identical(energypal_match("Solid-Biomass")$method, "canonical")
   expect_identical(energypal_match("Coal")$method, "alias")          # -> FossilCoal
   expect_identical(energypal_match("Coal_Plant_2")$method, "contains")
 
@@ -109,8 +110,8 @@ test_that("switching palette changes the colour, and resolves to the same branch
 
   expect_false(identical(base$color[1], ipcc$color[1]))  # different colours
 
-  # The matched *entry* may differ in depth: `carriers` colours the NaturalGas
-  # subtype, IPCC does not, so IPCC settles on the coloured parent. What must
+  # The matched *entry* may differ in depth: one palette may colour a subtype
+  # another does not, which then settles on the coloured parent. What must
   # agree is which part of the taxonomy the label landed in.
   branch_of <- function(m, pal) {
     tab <- energypal_table(pal, include_groups = TRUE)
@@ -162,9 +163,9 @@ test_that("a name appearing at two levels resolves to the specific entry, quietl
 })
 
 test_that("entries sharing a colour are not treated as ambiguous", {
-  # Nuclear is a group and the carrier inside it, both #FFD700
+  # Nuclear is a group and the carrier inside it, both #FFA500
   expect_silent(m <- energypal_match("Nuclear"))
-  expect_identical(m$color, "#FFD700")
+  expect_identical(m$color, "#FFA500")
   expect_true(is.na(m$candidates))
 })
 
@@ -183,9 +184,9 @@ test_that("short aliases do not match as substrings", {
   # ...while the short alias still works as a whole label
   expect_identical(energypal_match("RE")$matched, "Renewable")
   # "PV" is an alias of Solar in `carriers`, and an entry in its own right in
-  # `technologies` - the palette decides, which is the point of the alias layer
+  # `processes` - the palette decides, which is the point of the alias layer
   expect_identical(energypal_match("PV")$matched, "Solar")
-  expect_identical(energypal_match("PV", palette = "technologies")$matched, "PV")
+  expect_identical(energypal_match("PV", palette = "processes")$matched, "PV")
   # ...and long terms still match inside a label
   expect_identical(energypal_match("Coal_Plant_2")$matched, "FossilCoal")
 })
@@ -205,9 +206,9 @@ test_that("case sensitivity is opt-in", {
   expect_true(is.na(got$matched))
 })
 
-test_that("technology labels resolve against the technologies palette", {
+test_that("technology labels resolve against the processes palette", {
   got <- energypal_match(c("CCGT", "Coal", "Oil", "offshore wind"),
-                              palette = "technologies")
+                              palette = "processes")
   expect_identical(got$matched, c("GasFired", "CoalFired", "OilFired", "Wind"))
 })
 
@@ -215,4 +216,49 @@ test_that("empty and NA input are handled", {
   expect_length(energypal_colors(character(0)), 0)
   expect_identical(nrow(energypal_match(character(0))), 0L)
   expect_identical(unname(energypal_colors(NA_character_, warn = FALSE)), "#999999")
+})
+
+test_that("the British spelling is the same function", {
+  expect_identical(energypal_colours, energypal_colors)
+  expect_identical(energypal_colours(c("Coal", "Wind")),
+                   energypal_colors(c("Coal", "Wind")))
+})
+
+test_that("names that differ only in case each match as written", {
+  f <- test_path("..", "..", "specs", "fixtures", "cased.yml")
+  skip_if_not(file.exists(f))
+  got <- energypal_match(c("Hydro", "hydro"), file = f)
+  expect_identical(got$matched, c("Hydro", "hydro"))
+  expect_identical(unique(got$method), "exact")
+  # a third spelling is still ambiguous
+  expect_warning(got <- energypal_match("HYDRO", file = f),
+                 "Ambiguous")
+  expect_identical(got$method, "exact_ambiguous")
+})
+
+test_that("backup palettes colour what the first palette does not publish", {
+  src <- c("Coal", "Solar", "Wind", "Flux Capacitor")
+  m <- energypal_match(src, palette = "ipcc", backup_palette = "carriers")
+  expect_identical(m$palette, c("ipcc", "carriers", "carriers", NA))
+  expect_identical(m$color[2:3], unname(energypal_colors(c("Solar", "Wind"))))
+  expect_true(is.na(m$color[4]))
+  # backups are tried in order
+  m2 <- energypal_match(src, palette = "ipcc",
+                        backup_palette = c("epa_generation", "carriers"))
+  expect_identical(m2$palette[2:3], c("epa_generation", "epa_generation"))
+  # without backups the result is unchanged
+  expect_false("palette" %in% names(energypal_match(src, palette = "ipcc")))
+  expect_identical(
+    unname(energypal_colors(src, palette = "ipcc", backup_palette = "carriers")[4]),
+    "#999999")
+  expect_error(energypal_match("Coal", backup_palette = 1), "backup_palette")
+})
+
+test_that("the scale passes backup palettes on", {
+  skip_if_not_installed("ggplot2")
+  d <- data.frame(x = 1:3, y = 1, s = c("Coal", "Wind", "Solar"))
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y, fill = s)) + ggplot2::geom_col() +
+    scale_fill_energy(palette = "ipcc", backup_palette = "carriers")
+  fills <- ggplot2::layer_data(p)$fill
+  expect_false("#999999" %in% fills)
 })

@@ -1,0 +1,67 @@
+# U.S. EPA electricity generation mix palette
+#
+# The fuel-mix colours of EPA's Power Profiler, which charts the generation
+# resource mix of each eGRID subregion against the national mix. The colours
+# are taken exactly from the ordinal colour scale in the application's source
+# (fuel -> hex), not approximated from a rendered figure.
+#
+# energypal is not affiliated with or endorsed by the EPA.
+
+meta:
+  name: epa_generation
+  family: epa
+  unit: "MWh"
+  measure: generation
+  title: "EPA Power Profiler generation fuel mix"
+  source: EPA Power Profiler, fuel mix chart (eGRID generation resource mix)
+  url: https://www.epa.gov/egrid/power-profiler
+  license: >
+    Public domain. A work of the U.S. federal government, not subject to
+    copyright protection in the United States (17 U.S.C. 105). Colours taken
+    from the colour scale of the Power Profiler fuel mix chart.
+  version: "0.1.0"
+  extends: carriers
+
+colors:
+  FossilGas:
+    _color: "#EF5E25"
+    _long: Gas
+    _aliases: [gas]
+  FossilCoal:
+    _color: "#5C5C5C"
+    _long: Coal
+    _aliases: [coal]
+  Nuclear:
+    _color: "#9287D8"
+    _long: Nuclear
+  Hydro:
+    _color: "#2378C3"
+    _long: Hydro
+  Wind:
+    _color: "#168092"
+    _long: Wind
+  Bioenergy:
+    _color: "#4D8055"
+    _long: Biomass
+    _aliases: [biomass]
+  Solar:
+    _color: "#8A984B"
+    _long: Solar
+  FossilOil:
+    _color: "#8E704F"
+    _long: Oil
+    _aliases: [oil]
+  Geothermal:
+    _color: "#C84281"
+    _long: Geothermal
+  Other:
+    _color: "#CD425B"
+    _long: Other Unknown / Purchased Fuel
+    _aliases: [other unknown, other unknown fuel, purchased fuel, unknown]
+
+  # EPA's own category; the carriers taxonomy has no generic other-fossil entry.
+  OtherFossil:
+    _color: "#B04ABD"
+    _short: Other Fossil
+    _long: Other Fossil
+    _aliases: [other fossil, other fossil fuel, other fossil fuels]

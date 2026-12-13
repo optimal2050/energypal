@@ -1,0 +1,358 @@
+# Energy processes palette
+#
+# The process side of an energy system, by sector: power generation,
+# transformation and transmission, each with its processes and their variants,
+# then the sectors of final demand with their branches. A process names the
+# carrier it runs on (`_carrier`).
+#
+# Colours are aligned with the `carriers` palette so that a process and the
+# carrier it runs on read as the same family.
+
+meta:
+  name: processes
+  title: Energy processes
+  levels: [sector, process, variant]
+  source: IEA Energy Technology Perspectives, IPCC 2006 Guidelines (Vol.2 Energy)
+  # The IPCC guidelines rather than the IEA data portal: the portal blocks
+  # automated requests (403), which trips link checkers, and the classification
+  # this file follows is the one below.
+  url: https://www.ipcc-nggip.iges.or.jp/public/2006gl/
+  license: >
+    Colours are energypal's own, derived from the `carriers` palette so that a
+    process and the carrier it runs on read as the same family. They are not
+    reproduced from any published figure. The transformation processes follow
+    the rows of the IEA energy balances.
+  version: "0.1.1"
+
+# ---------------------------------------------------------------------------
+# Properties
+# ---------------------------------------------------------------------------
+properties:
+  carrier:
+    _note: >
+      Presentation only. The entry of the `carriers` palette a process runs
+      on, which is where its colour family comes from; a process that takes
+      several names the main one. A link between palettes for charts, not a
+      model input.
+    _palette: carriers
+
+colors:
+  ElectricPower:
+    _color: "#1F4BA8"           # the electricity carrier colour
+    _short: Power
+    _long: Electric Power Generation
+    CoalFired:
+      _color: "#4A5560"          # base coal color
+      _short: Coal Gen
+      _long: Coal-Fired Generation
+      _carrier: FossilCoal
+      _aliases: [coal, hard coal, lignite, coal power, coal fired, steam coal]
+      subtypes:
+        PulverizedSubCritical: "#4A5560"
+        PulverizedSuperCritical: "#2D343B"
+        UltraSuperCritical: "#1A1E22"
+        CirculatingFluidizedBed: "#404A54"
+        IGCC: "#323A42"          # Integrated Gasification Combined Cycle (coal-based)
+    GasFired:
+      _color: "#4682B4"          # base gas color
+      _short: Gas Gen
+      _long: Gas-Fired Generation
+      _carrier: FossilGas
+      _aliases: [gas, natural gas, nat gas, ccgt, ocgt, gas turbine, combined cycle]
+      subtypes:
+        SimpleCycleGT: "#5A96C8"  # Open cycle gas turbine
+        CombinedCycleCCGT: "#4682B4"
+        ReciprocatingEngine: "#4F8CBE"
+        LNGImportTerminal: "#639FD1"  # infrastructure related (optional)
+        HydrogenBlendCCGT: "#6DA8DB"  # emerging tech (hydrogen blend)
+    OilFired:
+      _color: "#8B4513"          # base oil color, matching the carriers palette
+      _short: Oil Gen
+      _long: Oil-Fired Generation
+      _carrier: FossilOil
+      _aliases: [oil, petroleum, diesel, fuel oil, hfo, oil fired, diesel genset]
+      subtypes:
+        SteamTurbineOil: "#8B4513"
+        DieselEngine: "#A85A1F"
+        OilGasTurbine: "#95501B"
+    # Placeholders for future nested groups (retain prior color inspirations)
+    Nuclear:
+      _color: "#FFA500"
+      _short: Nuclear
+      _long: Nuclear Generation
+      _carrier: Nuclear
+      _aliases: [nuclear, nuclear power, uranium]
+      subtypes:
+        PWR: "#FFA500"
+        BWR: "#E69500"
+        SMR: "#D48900"
+    Biomass:
+      _color: "#228B22"
+      _short: Biomass Gen
+      _long: Biomass Generation
+      _carrier: Bioenergy
+      _aliases: [biomass, bioenergy, biogas, waste to energy, wood]
+      subtypes:
+        WasteToEnergy: "#556B2F"
+    Hydro:
+      _color: "#0080FF"
+      _short: Hydro Gen
+      _long: Hydroelectric Generation
+      _carrier: Hydro
+      _aliases: [hydro, hydropower, hydroelectric]
+      subtypes:
+        RunOfRiver: {_color: "#3399FF", _short: "RoR", _long: "Run-of-River"}
+        Reservoir: "#0066CC"
+    Wind:
+      _color: "#87CEEB"
+      _short: Wind Gen
+      _long: Wind Generation
+      _carrier: Wind
+      _aliases: [wind, wind power, onshore wind, offshore wind, wind turbine]
+      subtypes:
+        Onshore: "#87CEEB"
+        Offshore: "#6BB7D6"
+    Solar:
+      _color: "#FFD700"
+      _short: Solar Gen
+      _long: Solar Generation
+      _carrier: Solar
+      _aliases: [solar, pv, photovoltaic, solar pv, csp]
+      subtypes:
+        PV: "#FFD700"
+        CSP: "#D9A400"
+    Geothermal:
+      _color: "#A4243B"
+      _short: Geo Gen
+      _long: Geothermal Generation
+      _carrier: Geothermal
+      _aliases: [geothermal, geo]
+      subtypes:
+        Flash: "#A4243B"
+        Binary: "#861E30"
+        EGS: "#6B1727"              # enhanced geothermal system
+    Ocean:
+      _color: "#006D8F"
+      _short: Ocean Gen
+      _long: Ocean Generation
+      _carrier: Ocean
+      _aliases: [ocean, ocean energy, marine, wave power, tidal power]
+      subtypes:
+        Wave: "#0A86AB"
+        Tidal: "#006D8F"
+        OceanThermal: "#005470"
+    Storage:
+      _color: "#9370DB"
+      _short: Storage
+      _long: Energy Storage
+      _aliases: [storage, energy storage, battery, batteries, thermal storage]
+      subtypes:
+        # a type leans to the colour of what it stores: pumped storage is the
+        # hydro teal, battery leans to electricity, hydrogen to hydrogen
+        PumpedStorage: {_color: "#20B2AA", _short: "Pumped", _long: "Pumped Storage", _aliases: [pumped hydro]}
+        Battery: "#535BBC"
+        Hydrogen: "#7591DE"
+        Thermal: "#7E5BC6"
+        OtherStorage: {_color: "#CAB8FB", _short: "Other", _long: "Other Storage"}
+
+  # Transformation processes, after the transformation rows of an energy balance.
+  # Power plants are the ElectricPower group above.
+  EnergyTransformation:
+    _color: "#6A5ACD"            # Slate purple for conversion processes
+    _short: Transformation
+    _long: Energy Transformation
+    OilRefining:
+      _color: "#7E3A01"
+      _long: Oil Refining
+      _carrier: FossilOil
+    PetrochemicalPlants:
+      _color: "#985121"
+      _long: Petrochemical Plants
+      _carrier: FossilOil
+    CokeOvens:
+      _color: "#2B353F"
+      _long: Coke Ovens
+      _carrier: FossilCoal
+    BlastFurnaces:
+      _color: "#3F4A55"
+      _long: Blast Furnaces
+      _carrier: FossilCoal
+    PatentFuelPlants:
+      _color: "#55606B"
+      _long: Patent Fuel and Briquette Plants
+      _carrier: FossilCoal
+    Liquefaction:
+      _color: "#6B7783"
+      _long: Coal Liquefaction
+      _carrier: FossilCoal
+    GasWorks:
+      _color: "#2E6A9B"
+      _long: Gas Works
+      _carrier: FossilGas
+    GasProcessing:
+      _color: "#4682B4"
+      _long: Gas Processing
+      _carrier: FossilGas
+    GasToLiquids:
+      _color: "#5E9BCE"
+      _long: Gas-to-Liquids
+      _carrier: FossilGas
+    CharcoalProduction:
+      _color: "#228B22"
+      _long: Charcoal Production
+      _carrier: Bioenergy
+    HydrogenProduction:
+      _color: "#00B5E2"
+      _long: Hydrogen Production
+      _carrier: Hydrogen
+      # each route in the colour of the hydrogen type it yields in `carriers`
+      subtypes:
+        Electrolysis: {_color: "#00C389", _long: "Renewable Electrolysis", _aliases: [hydrogen electrolysis]}
+        NuclearElectrolysis: "#C26FBF"
+        SteamReforming: "#7F9FAA"
+        SteamReformingCCS: {_color: "#0099C4", _long: "Steam Reforming + CCS", _aliases: [steam reforming with ccs]}
+        MethanePyrolysis: "#1CA6A6"
+        CoalGasification: "#36404A"
+    CHPPlants:
+      _color: "#AB0000"
+      _long: Combined Heat and Power Plants
+      _carrier: Heat
+    HeatPlants:
+      _color: "#C8101A"
+      _long: Heat Plants
+      _carrier: Heat
+    HeatPumps:
+      _color: "#E53935"
+      _long: Heat Pumps
+      _carrier: Heat
+    ElectricBoilers:
+      _color: "#FF574E"
+      _long: Electric Boilers
+      _carrier: Heat
+    OtherTransformation:
+      _color: "#B1A9E5"
+      _long: Other Transformation
+
+  # Links that move a carrier between places: the processes behind trade.
+  Transmission:
+    _color: "#8A2A64"
+    _short: Transmission
+    _long: Transmission and Trade Links
+    _aliases: [trade, interconnector, interconnectors, interconnection, cross border,
+               electricity trade, exchange]
+    Interconnectors:
+      _color: "#1F4BA8"
+      _long: Electricity Interconnectors
+      _carrier: Electricity
+    GasPipelines:
+      _color: "#3A76A7"
+      _long: Gas Pipelines
+      _carrier: FossilGas
+    LNGTerminals:
+      _color: "#528EC1"
+      _long: LNG Terminals
+      _carrier: FossilGas
+    OilPipelines:
+      _color: "#8B4513"
+      _long: Oil Pipelines
+      _carrier: FossilOil
+    HydrogenPipelines:
+      _color: "#00B5E2"
+      _long: Hydrogen Pipelines
+      _carrier: Hydrogen
+    HeatNetworks:
+      _color: "#D62828"
+      _long: Heat Networks
+      _carrier: Heat
+
+  # The sectors of final demand, after the final consumption rows of an energy
+  # balance, each with its branches.
+  Industry:
+    _color: "#924037"            # Base industry brick red
+    _short: Industry
+    _long: Industry
+    IronAndSteel: "#7A362E"     # Darker for heavy industry
+    NonFerrousMetals: "#8A3D35"
+    ChemicalsPetrochemicals: "#A4483E"
+    NonMetallicMinerals: "#84392F"
+    Cement: "#7D372F"
+    TransportEquipment: "#963F36"
+    PulpAndPaper: "#AA4B40"
+    FoodAndTobacco: "#974339"
+    WoodProducts: "#A04A40"
+    TextileAndLeather: "#AE5247"
+    Machinery: "#9B443B"
+    Mining: "#803830"
+    Construction: "#8D3E36"
+    OtherIndustry: "#BF8981"
+
+  Transport:
+    _color: "#0E8484"            # Base transport teal
+    _short: Transport
+    _long: Transport
+    Road: "#0E8484"
+    Rail: "#107F91"
+    Aviation: "#1594A4"
+    Shipping: "#0D6F75"
+    Pipelines: "#0F7A7A"
+    OtherTransport: "#82B7B6"
+
+  Buildings:
+    _color: "#A97142"            # Warm earthy tone for buildings
+    _short: Buildings
+    _long: Buildings
+    Residential: "#A97142"
+    CommercialPublic: "#B37B4C"
+    OtherBuildings: "#CDA98D"
+
+  AgricultureForestryFishing:
+    _color: "#6B8E23"            # Olive green for land-based sectors
+    _short: AFF
+    _long: Agriculture, Forestry & Fishing
+    Agriculture: "#6B8E23"
+    Forestry: "#5F7F1F"
+    Fishing: "#779B2A"
+    OtherAFF: "#A7BE85"
+
+  NonEnergyUse:
+    _color: "#8E6B86"            # Dusty mauve for non-energy products
+    _short: NonEnergy
+    _long: Non-Energy Use
+    PetrochemicalFeedstocks: "#806179"
+    Lubricants: "#96738E"
+    Waxes: "#886680"
+    Asphalt: "#7D5E76"
+    OtherNonEnergyUse: "#B69FB0"
+
+  # the remainder: a sector of its own, so that it has a place in every column
+  Other:
+    _color: "#808080"
+    _short: Other
+    _long: Other
+    Other:
+      _color: "#808080"
+      _short: Other
+      _long: Other Processes
+
+
+# ---------------------------------------------------------------------------
+# Origin of this file, carried over from the single hierarchical palette that
+# carriers.yml and processes.yml were split out of. Kept verbatim apart from
+# the licence line, which is superseded: the package is Apache 2.0 and each
+# palette states its own content terms in `meta.license` above.
+# ---------------------------------------------------------------------------
+metadata:
+  version: "0.1.1"
+  created: "2025-09-15"
+  notes: |
+    Colors are provisional and designed to maintain visual continuity with existing iea_primary palette.
+    Subtype shades are adjusted primarily via lightness shifts; further refinement may include perceptual
+    uniformity adjustments (e.g., OKLCH) and color-blind safety evaluation.
+    v0.1.1: Added sectoral technology groupings (Industry, Transport, Buildings, AgricultureForestryFishing,
+            EnergyTransformation, NonEnergyUse) with provisional color assignments.
+  references:
+    - IPCC 2006 Guidelines for National Greenhouse Gas Inventories
+    - IEA World Energy Balances
+    - EIA Fuel Category Definitions
+    - IRENA Technology Classifications
+    - REN21 Global Status Report

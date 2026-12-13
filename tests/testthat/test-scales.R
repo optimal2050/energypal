@@ -76,8 +76,8 @@ test_that("carbon_intensity orders the legend sensibly", {
 })
 
 test_that("an ordering declared at carrier level covers subtype labels", {
-  # "Natural Gas" resolves to the NaturalGas subtype, which carbon_intensity
-  # does not name; it must inherit FossilGas's position rather than sort last.
+  # A label that resolves to an entry carbon_intensity does not name must
+  # inherit its carrier's position rather than sort last.
   p <- ggplot(dat, aes(country, percentage, fill = source)) + geom_col() +
     scale_fill_energy(order = "carbon_intensity")
   lv <- scale_of(p)$get_limits()
@@ -109,8 +109,8 @@ test_that("label_style relabels the legend without changing colours", {
     scale_of(p)$get_labels()
   }
   expect_true("Natural Gas" %in% labs("asis"))
-  expect_true("NaturalGas" %in% labs("id"))
-  expect_true("Hydroelectric Power" %in% labs("long"))
+  expect_true("FossilGas" %in% labs("id"))
+  expect_true("Hydro" %in% labs("long"))
 })
 
 test_that("switching palette changes the fills", {

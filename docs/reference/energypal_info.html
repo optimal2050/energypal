@@ -11,7 +11,7 @@ registered in this session with energypal_register()."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,11 +19,18 @@ registered in this session with energypal_register()."><meta property="og:image"
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/energypal.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-cheat-sheets" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cheat sheets</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-cheat-sheets"><li><a class="dropdown-item" href="../articles/cheatsheet-energypal.html">Colours for energy charts</a></li>
+    <li><a class="dropdown-item" href="../articles/cheatsheet-palettes.html">The palettes</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with energypal</a></li>
-    <li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -73,8 +80,8 @@ registered in this session with <code><a href="energypal_register.html">energypa
 <code>"continuous"</code>), <code>n</code> (number of colours), <code>nested</code> (whether the palette has
 a hierarchy), <code>breaks</code>, <code>unit</code> and <code>builtin</code>.</p>
 <p>Every colour <code>n</code> counts is one the palette file declares itself. A palette
-that <code>extends</code> another inherits its taxonomy — names, labels, aliases,
-hierarchy, orderings — but never its colours.</p>
+that <code>extends</code> another inherits its taxonomy (names, labels, aliases,
+hierarchy and orderings) but never its colours.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -88,9 +95,9 @@ so it cannot fall out of step with the files on disk.</p>
 
 <p>An atlas publishes several quantities and styles each differently, so its
 scales ship as separate palettes grouped by <code>family</code> and distinguished by
-<code>measure</code> — <code>windatlas_speed</code>, <code>windatlas_density</code> and so on. They are not
-interchangeable. One member of each family is its default, so the bare family
-name (<code>"windatlas"</code>) resolves to the most common measure.</p>
+<code>measure</code>, for example <code>windatlas_speed</code>. They are not interchangeable. One
+member of each family is its default, so the family name alone
+(<code>"windatlas"</code>) resolves to that member.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -100,36 +107,58 @@ name (<code>"windatlas"</code>) resolves to the most common measure.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">energypal_info</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               name                                             title</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         carriers                                   Energy carriers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2              eia         EIA Annual Energy Outlook (approximation)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3              epa      EPA greenhouse gas inventory (approximation)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4             ipcc      IPCC AR6 WGIII energy supply (approximation)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5             owid      Our World in Data energy mix (approximation)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   solaratlas_ghi                            Global Solar Atlas GHI</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 solaratlas_pvout                      Global Solar Atlas PV output</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     technologies                   Energy technologies and sectors</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  windatlas_speed Global Wind Atlas mean wind speed (approximation)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                              source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                                                              IPCC 2006 Guidelines, IEA World Energy Balances, EIA fuel categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                                                                                                                                          EIA Annual Energy Outlook 2023, Fig. ES-1 "Energy consumption by source"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                              EPA Inventory of U.S. Greenhouse Gas Emissions and Sinks, Ch. 2 "Trends in Greenhouse Gas Emissions"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                      IPCC AR6 WGIII, Chapter 3, Fig. 3.8 "Energy Supply in Illustrative Pathways"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                                                                                                                                                                                Our World in Data, "Energy Mix" interactive charts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                                                                                                                              Global Solar Atlas 2.0 world GHI poster map (World_GHI_poster-map_1500x800mm-300dpi)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                                                                                                                          Global Solar Atlas 2.0 world PVOUT poster map (World_PVOUT_poster-map_1500x800mm-300dpi)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                                                                                                                           IEA Energy Technology Perspectives, IPCC 2006 Guidelines (Vol.2 Energy)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9 Approximation. Derived from an earlier version of the Global Wind Atlas for the merra2ools package (c. 2020); values recovered by sampling that package's figure legend, the defining object (palette.windatlas) having been lost. Atlas version unconfirmed and not verified against GWA 3 or 4.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       family measure default       type  n nested breaks      unit builtin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       &lt;NA&gt;    &lt;NA&gt;   FALSE   discrete 93   TRUE      0      &lt;NA&gt;    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       &lt;NA&gt;    &lt;NA&gt;   FALSE   discrete 12   TRUE      0      &lt;NA&gt;    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       &lt;NA&gt;    &lt;NA&gt;   FALSE   discrete 12   TRUE      0      &lt;NA&gt;    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       &lt;NA&gt;    &lt;NA&gt;   FALSE   discrete 11   TRUE      0      &lt;NA&gt;    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       &lt;NA&gt;    &lt;NA&gt;   FALSE   discrete 12   TRUE      0      &lt;NA&gt;    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 solaratlas     ghi    TRUE continuous 28  FALSE     27 kWh/m2/yr    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 solaratlas   pvout   FALSE continuous 24  FALSE     23   kWh/kWp    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8       &lt;NA&gt;    &lt;NA&gt;   FALSE   discrete 80   TRUE      0      &lt;NA&gt;    TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  windatlas   speed    TRUE continuous 31  FALSE     30       m/s    TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                name                                             title</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          carriers                                   Energy carriers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2             costs                                   Cost components</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3               eia         EIA Annual Energy Outlook (approximation)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    epa_generation            EPA Power Profiler generation fuel mix</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           epa_ghg      EPA greenhouse gas inventory (approximation)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6              ipcc      IPCC AR6 WGIII energy supply (approximation)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7              owid      Our World in Data energy mix (approximation)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8         processes                                  Energy processes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9             pypsa                            PyPSA-Eur technologies</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   solaratlas_ghi                            Global Solar Atlas GHI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 solaratlas_pvout                      Global Solar Atlas PV output</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  windatlas_speed Global Wind Atlas mean wind speed (approximation)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                               source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                                                               IPCC 2006 Guidelines, IEA World Energy Balances, EIA fuel categories</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                                                                                                                                                                                                          energypal</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                           EIA Annual Energy Outlook 2023, Fig. ES-1 "Energy consumption by source"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                                 EPA Power Profiler, fuel mix chart (eGRID generation resource mix)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                                                                                                                               EPA Inventory of U.S. Greenhouse Gas Emissions and Sinks, Ch. 2 "Trends in Greenhouse Gas Emissions"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                                                                                                                                       IPCC AR6 WGIII, Chapter 3, Fig. 3.8 "Energy Supply in Illustrative Pathways"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                                                                                                                                                                 Our World in Data, "Energy Mix" interactive charts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                                                                                                                            IEA Energy Technology Perspectives, IPCC 2006 Guidelines (Vol.2 Energy)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                                                                                                                                                                                    PyPSA-Eur `plotting.default.yaml` `tech_colors`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                                                                                                                                                              Global Solar Atlas 2.0 world GHI poster map (World_GHI_poster-map_1500x800mm-300dpi)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                                                                                                                                                                                                          Global Solar Atlas 2.0 world PVOUT poster map (World_PVOUT_poster-map_1500x800mm-300dpi)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 Approximation. Derived from an earlier version of the Global Wind Atlas for the merra2ools package (c. 2020); values recovered by sampling that package's figure legend, the defining object (palette.windatlas) having been lost. Atlas version unconfirmed and not verified against GWA 3 or 4.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        family    measure default       type   n nested breaks        unit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        &lt;NA&gt;       &lt;NA&gt;   FALSE   discrete  66   TRUE      0        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        &lt;NA&gt;       &lt;NA&gt;   FALSE   discrete  24   TRUE      0        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        &lt;NA&gt;       &lt;NA&gt;   FALSE   discrete  12   TRUE      0        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         epa generation   FALSE   discrete  13   TRUE      0         MWh</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         epa        ghg    TRUE   discrete  12   TRUE      0 MMT CO2 eq.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6        &lt;NA&gt;       &lt;NA&gt;   FALSE   discrete  11   TRUE      0        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7        &lt;NA&gt;       &lt;NA&gt;   FALSE   discrete  12   TRUE      0        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8        &lt;NA&gt;       &lt;NA&gt;   FALSE   discrete 115   TRUE      0        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9        &lt;NA&gt;       &lt;NA&gt;   FALSE   discrete  21   TRUE      0        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 solaratlas        ghi    TRUE continuous  28  FALSE     27   kWh/m2/yr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 solaratlas      pvout   FALSE continuous  24  FALSE     23     kWh/kWp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  windatlas      speed    TRUE continuous  31  FALSE     30         m/s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    builtin</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11    TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12    TRUE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># what a family offers</span></span></span>
 <span class="r-in"><span><span class="fu">energypal_info</span><span class="op">(</span>family <span class="op">=</span> <span class="st">"windatlas"</span><span class="op">)</span></span></span>
@@ -140,13 +169,13 @@ name (<code>"windatlas"</code>) resolves to the most common measure.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      family measure default       type  n nested breaks unit builtin</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 windatlas   speed    TRUE continuous 31  FALSE     30  m/s    TRUE</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># just the continuous palettes</span></span></span>
+<span class="r-in"><span><span class="co"># the continuous palettes</span></span></span>
 <span class="r-in"><span><span class="va">i</span> <span class="op">&lt;-</span> <span class="fu">energypal_info</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">i</span><span class="op">[</span><span class="va">i</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"continuous"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"measure"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               name measure      unit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   solaratlas_ghi     ghi kWh/m2/yr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 solaratlas_pvout   pvout   kWh/kWp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  windatlas_speed   speed       m/s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                name measure      unit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   solaratlas_ghi     ghi kWh/m2/yr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 solaratlas_pvout   pvout   kWh/kWp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  windatlas_speed   speed       m/s</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

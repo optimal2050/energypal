@@ -47,7 +47,7 @@ test_that("direction reverses whichever order was chosen", {
 
 test_that("an ordering keeps each family together", {
   # Orderings are declared at carrier level - carbon_intensity names nine
-  # entries out of 93 - so every subtype must sort with its parent rather than
+  # entries out of 97 - so every subtype must sort with its parent rather than
   # being dumped at the end, which would scatter each fuel's family.
   tab <- energypal_table("carriers", order = "carbon_intensity")
   pos <- function(x) match(x, tab$name)
@@ -71,7 +71,7 @@ test_that("subtypes inherit a numeric property from their parent", {
   # sort behind every entry that does.
   tab <- energypal_table("carriers", order = "carbon_intensity")
   expect_lt(match("Anthracite", tab$name), match("Wind", tab$name))
-  expect_lt(match("NaturalGas", tab$name), match("Solar", tab$name))
+  expect_lt(match("ConventionalGas", tab$name), match("Solar", tab$name))
 })
 
 test_that("an explicit id vector also carries its subtypes", {
@@ -190,4 +190,28 @@ test_that("validation refuses a declared ordering or property with no note", {
   bare <- list(meta = list(name = "x"), colors = list(Coal = "#2C2C2C"),
                orders = list(mine = "Coal"))
   expect_silent(energypal_validate(bare, strict = FALSE))
+})
+
+test_that("energypal_sort() orders data labels by a palette ordering", {
+  x <- c("Wind", "Coal", "Natural Gas", "Flux Capacitor", "Solar", "Coal")
+  s <- energypal_sort(x, "carbon_intensity")
+  expect_s3_class(s, "factor")
+  expect_identical(as.character(s), x)
+  # unresolved labels go last
+  expect_identical(levels(s), c("Coal", "Natural Gas", "Solar", "Wind", "Flux Capacitor"))
+  expect_identical(levels(energypal_sort(x, "carbon_intensity", direction = -1)),
+                   rev(levels(s)))
+  # the same sequence as the legend of the scale
+  expect_identical(levels(s), energypal:::.order_levels(unique(x), NULL, NULL,
+                                                        "carbon_intensity", 1))
+  # a factor keeps its values
+  f <- factor(c("Solar", "Coal"), levels = c("Solar", "Coal", "Wind"))
+  expect_identical(levels(energypal_sort(f, "carbon_intensity")), c("Coal", "Solar", "Wind"))
+  expect_error(energypal_sort(1:3, "alpha"), "character")
+})
+
+test_that("the costs palette orders cost components", {
+  s <- energypal_sort(c("Fuel", "Penalty", "Investment", "Fixed O&M"),
+                      "cost_structure", palette = "costs")
+  expect_identical(levels(s), c("Investment", "Fixed O&M", "Fuel", "Penalty"))
 })

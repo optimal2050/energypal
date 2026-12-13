@@ -11,13 +11,13 @@ Source:
 [`inst/CITATION`](https://github.com/optimal2050/energypal/blob/HEAD/inst/CITATION)
 
 Lugovoy, O. (2026). energypal: Energy-Focused Color Palettes for Data
-Visualization. R package version 0.1.0.
+Visualization. R package version 0.1.1.9001.
 https://github.com/optimal2050/energypal
 
     @Manual{,
       title = {energypal: Energy-Focused Color Palettes for Data Visualization},
       author = {Oleg Lugovoy},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.1.1.9001},
       url = {https://github.com/optimal2050/energypal},
     }

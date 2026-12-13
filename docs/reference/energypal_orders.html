@@ -11,7 +11,7 @@ source recorded for each."><meta property="og:image" content="https://optimal205
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,11 +19,18 @@ source recorded for each."><meta property="og:image" content="https://optimal205
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/energypal.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-cheat-sheets" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cheat sheets</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-cheat-sheets"><li><a class="dropdown-item" href="../articles/cheatsheet-energypal.html">Colours for energy charts</a></li>
+    <li><a class="dropdown-item" href="../articles/cheatsheet-palettes.html">The palettes</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with energypal</a></li>
-    <li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -95,46 +102,50 @@ a note saying so, printed by this function.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">energypal_orders</span><span class="op">(</span><span class="st">"carriers"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              order     kind  n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 carbon_intensity declared  9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  dispatchability declared 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      merit_order declared  8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     renewability declared 10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5             spec computed 93</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6            alpha computed 93</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7              hue computed 93</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        lightness computed 93</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9           chroma computed 93</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                               note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Presentation only. Orders chart series and legends; NOT a model input and not to be used in calculations. Lifecycle medians vary widely with fuel quality, plant vintage, capacity factor and system boundary.\n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                        Presentation only. Conventional order for drawing a generation stack, dispatchable first and variable last. Not an operational ranking; real flexibility is plant- and system-specific.\n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                     Presentation only. Indicative short-run marginal cost order for drawing dispatch stacks. Real merit order is system- and time-specific and must come from the model, never from this file.\n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                       Presentation only. Groups by origin - fossil, then other non-renewable, then renewable - as most published energy-mix charts stack them.\n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                                                                                             Computed from the palette itself. Presentation only.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                                                                             Computed from the palette itself. Presentation only.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                                                                             Computed from the palette itself. Presentation only.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                                                             Computed from the palette itself. Presentation only.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                                                                                             Computed from the palette itself. Presentation only.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                         source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 IPCC AR5 WGIII, Annex III, Table A.III.2 (lifecycle medians)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        IEA World Energy Outlook generation-stack conventions</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        Conventional dispatch-stack ordering; indicative only</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                     IEA / IRENA energy-mix chart conventions</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                         &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          url</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 https://www.ipcc.ch/site/assets/uploads/2018/02/ipcc_wg3_ar5_annex-iii.pdf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                       &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               order     kind  n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  carbon_intensity declared  9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   dispatchability declared  9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       merit_order declared  8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      renewability declared 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5          firmness declared  9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6              spec computed 66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7             alpha computed 66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8               hue computed 66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9         lightness computed 66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10           chroma computed 66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                       note</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                         Presentation only. Orders chart series and legends; NOT a model input and not to be used in calculations. Lifecycle medians vary widely with fuel quality, plant vintage, capacity factor and system boundary.\n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                Presentation only. Conventional order for drawing a generation stack, dispatchable first and variable last. Not an operational ranking; real flexibility is plant- and system-specific.\n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                             Presentation only. Indicative short-run marginal cost order for drawing dispatch stacks. Real merit order is system- and time-specific and must come from the model, never from this file.\n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                               Presentation only. Groups by origin - fossil, then other non-renewable, then renewable - as most published energy-mix charts stack them.\n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  Presentation only. Groups by how output is set, for drawing a generation stack from the bottom: fixed (must-run, flat), then firm (dispatchable on demand), then variable (weather-driven). Not an operational ranking; a carrier holds plants of more than one kind.\n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                                                                                                                                     Computed from the palette itself. Presentation only.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                                                                                                                                     Computed from the palette itself. Presentation only.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                                                                                                                     Computed from the palette itself. Presentation only.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                                                                                                                                                     Computed from the palette itself. Presentation only.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                                                                                                                                                                    Computed from the palette itself. Presentation only.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                       source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1               IPCC AR5 WGIII, Annex III, Table A.III.2 (lifecycle medians)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                      IEA World Energy Outlook generation-stack conventions</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                      Conventional dispatch-stack ordering; indicative only</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                   IEA / IRENA energy-mix chart conventions</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  Conventional baseload / dispatchable / variable grouping; indicative only</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                       &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                       &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                       &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                       &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                           url</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  https://www.ipcc.ch/site/assets/uploads/2018/02/ipcc_wg3_ar5_annex-iii.pdf</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                        &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                       &lt;NA&gt;</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the note travels with the ordering</span></span></span>
 <span class="r-in"><span><span class="fu">energypal_orders</span><span class="op">(</span><span class="st">"carriers"</span><span class="op">)</span><span class="op">$</span><span class="va">note</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></span>

@@ -11,7 +11,7 @@ hex, an extends target that does not exist, and duplicate entry names."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,11 +19,18 @@ hex, an extends target that does not exist, and duplicate entry names."><meta pr
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/energypal.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-cheat-sheets" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cheat sheets</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-cheat-sheets"><li><a class="dropdown-item" href="../articles/cheatsheet-energypal.html">Colours for energy charts</a></li>
+    <li><a class="dropdown-item" href="../articles/cheatsheet-palettes.html">The palettes</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with energypal</a></li>
-    <li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -93,14 +100,14 @@ reason to call this directly is to check a palette meant for sharing.</p></dd>
 the colours were obtained, and, where that licence is a CC BY variant, the
 <code>meta$attribution</code> it requires. This is the standard every palette in the
 package must meet, and what a contributed palette is held to.</p>
-<p>It is <em>not</em> applied to palettes you register yourself. Your own colours need
-no licence statement, and <code><a href="energypal_register.html">energypal_register()</a></code> validates leniently so that
-a project palette is a two-line file rather than a paperwork exercise.</p>
+<p>It is not applied to registered palettes. Custom colours need no licence
+statement, and <code><a href="energypal_register.html">energypal_register()</a></code> validates without the provenance
+requirement, so a project palette can be a file of two lines.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># your own colours: structure only</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># custom colours: structure only</span></span></span>
 <span class="r-in"><span><span class="fu">energypal_validate</span><span class="op">(</span><span class="fu"><a href="energypal_create.html">energypal_create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Coal <span class="op">=</span> <span class="st">"#2C2C2C"</span><span class="op">)</span><span class="op">)</span>, strict <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># what a shipped palette must satisfy</span></span></span>

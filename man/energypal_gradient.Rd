@@ -21,7 +21,7 @@ of the base (default \code{0.10}). Larger values are more distinguishable but
 drift further from the carrier's identity.}
 
 \item{along}{What to vary: \code{"lightness"} (default) or \code{"chroma"}. Hue is
-never varied — it is what makes the colour recognisable as that carrier.}
+never varied, because it identifies the carrier.}
 }
 \value{
 A character vector of \code{n} hex colours, dark to light.
@@ -44,8 +44,8 @@ degrees, with pale saturated blues the worst at around thirty. Proper gamut
 mapping is planned but not implemented.
 }
 \examples{
-# bright colours no longer collapse
-energypal_gradient("#FFD700", n = 5)   # nuclear yellow
+# bright and dark colours both yield distinct shades
+energypal_gradient("#FFD700", n = 5)   # solar yellow
 energypal_gradient("#2C2C2C", n = 5)   # coal near-black
 
 # vary saturation instead

@@ -42,8 +42,8 @@ energypal_table(
   character vector of entry names. See
   [`energypal_orders()`](https://optimal2050.github.io/energypal/reference/energypal_orders.md).
 
-  **Presentation only** — orderings arrange visuals and are not model
-  inputs.
+  Orderings are for presentation only: they arrange visuals and are not
+  model inputs.
 
 - direction:
 
@@ -71,17 +71,17 @@ for the palette list.
 ``` r
 tab <- energypal_table("carriers")
 head(tab[, c("name", "level", "type", "color", "label_default")])
-#>            name level    type   color label_default
-#> 1   FossilFuels     1   group #555555  Fossil Fuels
-#> 2    FossilCoal     2 carrier #2C2C2C          Coal
-#> 3    Anthracite     3 subtype #1E1E1E    Anthracite
-#> 4    Bituminous     3 subtype #343434    Bituminous
-#> 5 SubBituminous     3 subtype #4A4A4A SubBituminous
-#> 6       Lignite     3 subtype #5C5C5C       Lignite
+#>            name level    type   color          label_default
+#> 1   FossilFuels     1   group #2A3139           Fossil Fuels
+#> 2    FossilCoal     2 carrier #4A5560 Coal and Coal Products
+#> 3    Anthracite     3 subtype #1A1E22             Anthracite
+#> 4    Bituminous     3 subtype #2D343B        Bituminous Coal
+#> 5 SubBituminous     3 subtype #404A54    Sub-bituminous Coal
+#> 6       Lignite     3 subtype #505C68                Lignite
 
 # Only the carrier-level rows
 nrow(energypal_table("carriers", include_groups = FALSE))
-#> [1] 85
+#> [1] 59
 
 # Declared properties become columns, and carry their caveat with them
 tab <- energypal_table("carriers", include_groups = FALSE)

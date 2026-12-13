@@ -1,5 +1,7 @@
 citHeader("To cite energypal in publications use:")
 
+version <- paste("R package version", meta$Version)
+
 bibentry(
   bibtype = "Manual",
   title = "energypal: Energy-Focused Color Palettes for Data Visualization",
@@ -7,12 +9,12 @@ bibentry(
                   email = "olugovoy@optimalsolution.dev",
                   comment = c(ORCID = "0000-0001-5546-9875")),
   year = "2026",
-  note = "R package version 0.1.0",
+  note = version,
   url = "https://github.com/optimal2050/energypal",
   textVersion = paste(
     "Lugovoy, O. (2026).",
     "energypal: Energy-Focused Color Palettes for Data Visualization.",
-    "R package version 0.1.0.",
+    paste0(version, "."),
     "https://github.com/optimal2050/energypal"
   )
 )

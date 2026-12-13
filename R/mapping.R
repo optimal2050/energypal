@@ -102,7 +102,7 @@
 #
 # Two kinds of collision are not user-facing ambiguity and must not warn:
 #   - several entries sharing one colour (Nuclear is both a group and the
-#     carrier inside it, both #FFD700)
+#     carrier inside it, both #FFA500)
 #   - the same *name* at different levels (Other the group vs Other the carrier,
 #     which do differ in colour). Here the specific entry is what the data means,
 #     so prefer carrier, then subtype, then group.
@@ -136,19 +136,19 @@
 
 #' Match data labels to palette entries
 #'
-#' Resolves the source labels found in real datasets to the canonical entries of
-#' a palette, and reports how each was resolved. Use this when you want to see or
-#' audit the mapping; use [energypal_colors()] when you just want the colours.
+#' Resolves the source labels found in datasets to the canonical entries of a
+#' palette, and reports how each was resolved. The function serves to inspect
+#' or audit the mapping; [energypal_colors()] returns the colours alone.
 #'
 #' Matching proceeds in stages and stops at the first that succeeds for a given
 #' label: exact, canonicalised (case, spacing, punctuation and digits removed),
 #' declared alias, fuzzy (string distance), and finally containment, which
-#' catches labels like `"Coal_Plant_2"`.
+#' resolves labels such as `"Coal_Plant_2"`.
 #'
-#' Aliases are declared in the palette file, so a project that supplies its own
-#' palette can teach the matcher its own vocabulary without any code.
+#' Aliases are declared in the palette file, so a custom palette can carry the
+#' vocabulary of a project without any code.
 #'
-#' @param sources Character vector of labels from your data. Repeats are allowed;
+#' @param sources Character vector of labels from the data. Repeats are allowed;
 #'   the result has one row per distinct label.
 #' @param palette Name of a built-in or registered palette. Defaults to the
 #'   `energypal.palette` option, or `"carriers"`.
@@ -158,16 +158,24 @@
 #'   `"contains"`.
 #' @param case_sensitive Logical; if `TRUE` the exact stage respects case
 #'   (default `FALSE`). Later stages are case-insensitive by construction.
+#'   Where entry names differ only in case, a label written exactly as one of
+#'   them matches that one either way.
 #' @param max_distance Maximum normalised edit distance for the fuzzy stage,
 #'   between 0 and 1 (default `0.4`).
 #' @param warn Logical; warn when a label matches entries of differing colours
 #'   (default `TRUE`).
 #' @param include_full_palette Logical; append palette entries that nothing in
 #'   `sources` matched (default `FALSE`).
+#' @param backup_palette Optional character vector of palette names. A label
+#'   that `palette` leaves without a colour, because it does not publish the
+#'   entry or does not resolve the label, is matched against each of these in
+#'   turn, and the first colour found is used.
 #'
 #' @return A data frame with one row per distinct source and columns `original`,
 #'   `matched` (entry name, or `NA`), `color`, `method` (which stage resolved it)
-#'   and `candidates` (`;`-separated, when the match was ambiguous).
+#'   and `candidates` (`;`-separated, when the match was ambiguous). With
+#'   `backup_palette`, a further column `palette` names the palette that
+#'   resolved each label.
 #' @examples
 #' energypal_match(c("Coal", "natural gas", "Solar PV", "COAL1"))
 #'
@@ -176,6 +184,10 @@
 #'
 #' # restrict to strict matching only
 #' energypal_match(c("Coal", "nat gas"), method = c("exact", "canonical"))
+#'
+#' # colours the first palette does not publish, taken from a second
+#' energypal_match(c("Coal", "Wind", "Solar"), palette = "ipcc",
+#'                 backup_palette = "carriers")
 #' @seealso [energypal_colors()] for colours directly, [energypal()] for the palette.
 #' @export
 energypal_match <- function(sources,
@@ -185,8 +197,13 @@ energypal_match <- function(sources,
                             case_sensitive = FALSE,
                             max_distance = 0.4,
                             warn = TRUE,
-                            include_full_palette = FALSE) {
+                            include_full_palette = FALSE,
+                            backup_palette = NULL) {
   sources <- as.character(sources)
+  if (!is.null(backup_palette) &&
+      (!is.character(backup_palette) || anyNA(backup_palette))) {
+    stop("`backup_palette` must be a character vector of palette names.", call. = FALSE)
+  }
   if (identical(method, "auto")) method <- .match_methods
   bad <- setdiff(method, .match_methods)
   if (length(bad)) {
@@ -233,7 +250,11 @@ energypal_match <- function(sources,
       hit <- switch(stage,
         exact = {
           if (case_sensitive) lut[lut$kind == "name" & lut$term == s, , drop = FALSE]
-          else lut[lut$kind == "name" & tolower(lut$term) == tolower(s), , drop = FALSE]
+          else {
+            h <- lut[lut$kind == "name" & tolower(lut$term) == tolower(s), , drop = FALSE]
+            # names that differ only in case: the one written as given wins
+            if (any(h$term == s)) h[h$term == s, , drop = FALSE] else h
+          }
         },
         canonical = lut[lut$kind == "name" & lut$canon == cs, , drop = FALSE],
         alias     = lut[lut$kind != "name" & lut$canon == cs, , drop = FALSE],
@@ -275,16 +296,35 @@ energypal_match <- function(sources,
   res$matched[settle] <- unpublished[settle]
   res$method[settle] <- "unpublished"
 
+  # Labels left without a colour are tried against each backup in turn.
+  if (length(backup_palette)) {
+    res$palette <- ifelse(is.na(res$matched), NA_character_, tab$palette[1])
+    cols <- c("matched", "color", "method", "candidates")
+    for (b in backup_palette) {
+      todo <- which(is.na(res$color) & !is.na(res$original) & nzchar(res$original))
+      if (!length(todo)) break
+      mb <- energypal_match(res$original[todo], palette = b, method = method,
+                            case_sensitive = case_sensitive,
+                            max_distance = max_distance, warn = warn)
+      got <- mb[match(res$original[todo], mb$original), cols]
+      ok <- !is.na(got$color)
+      res[todo[ok], cols] <- got[ok, ]
+      res$palette[todo[ok]] <- b
+    }
+  }
+
   if (include_full_palette) {
     missing <- setdiff(tab$name[!is.na(tab$color) & nzchar(tab$color)], res$matched)
     if (length(missing)) {
       keep <- !duplicated(tab$name)
       extra <- tab[keep & tab$name %in% missing, , drop = FALSE]
-      res <- rbind(res, data.frame(
+      extra <- data.frame(
         original = NA_character_, matched = extra$name, color = extra$color,
         method = "palette_fill", candidates = NA_character_,
         stringsAsFactors = FALSE
-      ))
+      )
+      if (!is.null(res$palette)) extra$palette <- tab$palette[1]
+      res <- rbind(res, extra)
     }
   }
 
@@ -294,9 +334,9 @@ energypal_match <- function(sources,
 
 #' Colours for a vector of data labels
 #'
-#' Maps the source labels in your data straight to colours, resolving them
-#' against a palette with [energypal_match()]. Labels that cannot be
-#' resolved get `unmapped_color`.
+#' Maps the source labels of a dataset to colours, resolving them against a
+#' palette with [energypal_match()]. Labels that cannot be resolved receive
+#' `unmapped_color`.
 #'
 #' @inheritParams energypal_match
 #' @param unmapped_color Colour for labels that no stage could resolve
@@ -304,7 +344,7 @@ energypal_match <- function(sources,
 #' @param gradient Logical; when several labels resolve to the *same* carrier,
 #'   spread them into distinct shades of that carrier's colour instead of
 #'   drawing them identically (default `FALSE`). Grouping is by resolved carrier,
-#'   not by colour, so two carriers that happen to share a hex stay separate.
+#'   not by colour, so two carriers with the same hex code stay separate.
 #' @param spread,along Passed to [energypal_gradient()] when `gradient = TRUE`.
 #'
 #' @return A character vector of colours, the same length and order as
@@ -312,7 +352,7 @@ energypal_match <- function(sources,
 #' @examples
 #' energypal_colors(c("Coal", "Natural Gas", "Solar", "Wind"))
 #'
-#' # messy labels resolve too
+#' # labels in other spellings resolve as well
 #' energypal_colors(c("coal power", "nat gas", "solar pv", "COAL1"))
 #'
 #' # a different published palette, same labels
@@ -321,8 +361,12 @@ energypal_match <- function(sources,
 #' # several series per carrier: three coal shades, one solar
 #' energypal_colors(c("COAL1", "COAL2", "COAL3", "SOLAR_NY"), gradient = TRUE)
 #'
-#' # anything unresolved is visibly grey rather than silently wrong
+#' # an unresolved label receives the fallback grey
 #' energypal_colors(c("Coal", "Flux Capacitor"))
+#'
+#' # wind and solar from the default palette, where the first publishes none
+#' energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
+#'                  backup_palette = "carriers")
 #' @seealso [energypal_match()] to see how each label was resolved,
 #'   [energypal_gradient()] for the shading itself, [energypal()] for the palette.
 #' @export
@@ -336,12 +380,14 @@ energypal_colors <- function(sources,
                              warn = TRUE,
                              gradient = FALSE,
                              spread = 0.10,
-                             along = c("lightness", "chroma")) {
+                             along = c("lightness", "chroma"),
+                             backup_palette = NULL) {
   along <- match.arg(along)
   sources <- as.character(sources)
   m <- energypal_match(sources, palette = palette, file = file, method = method,
-                            case_sensitive = case_sensitive, max_distance = max_distance,
-                            warn = warn, include_full_palette = FALSE)
+                       case_sensitive = case_sensitive, max_distance = max_distance,
+                       warn = warn, include_full_palette = FALSE,
+                       backup_palette = backup_palette)
 
   pos <- match(sources, m$original)
   col <- m$color[pos]

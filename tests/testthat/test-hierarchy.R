@@ -11,12 +11,15 @@ test_that("energypal_table flattens carriers", {
   expect_true("Anthracite" %in% coal_subtypes)
 })
 
-test_that("energypal_table flattens technologies", {
-  tabt <- energypal_table("technologies")
+test_that("energypal_table flattens processes", {
+  tabt <- energypal_table("processes")
   expect_true(is.data.frame(tabt))
   expect_true(any(tabt$name == "ElectricPower"))
+  # transformation processes and the sectors of final demand are here too
+  expect_true(any(tabt$name == "OilRefining"))
   expect_true(any(tabt$name == "Industry"))
+  expect_identical(tabt$parent[tabt$name == "IronAndSteel"], "Industry")
   # Check that a technology subtype exists
   expect_true(any(tabt$name == "CombinedCycleCCGT"))
-  expect_true(all(tabt$palette == "technologies"))
+  expect_true(all(tabt$palette == "processes"))
 })

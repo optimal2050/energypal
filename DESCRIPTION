@@ -1,7 +1,7 @@
 Package: energypal
 Title: Energy-Focused Color Palettes for Data Visualization
-Version: 0.1.0.9000
-Date: 2026-08-03
+Version: 0.1.1.9001
+Date: 2026-12-11
 URL: https://optimal2050.github.io/energypal/, https://github.com/optimal2050/energypal
 BugReports: https://github.com/optimal2050/energypal/issues
 Authors@R:
@@ -37,10 +37,11 @@ Suggests:
     knitr,
     rmarkdown,
     dplyr,
-    gridExtra
+    gridExtra,
+    nestedscales (>= 0.3.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 LazyData: true
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2

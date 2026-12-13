@@ -104,9 +104,9 @@
 #' @section Families:
 #' An atlas publishes several quantities and styles each differently, so its
 #' scales ship as separate palettes grouped by `family` and distinguished by
-#' `measure` — `windatlas_speed`, `windatlas_density` and so on. They are not
-#' interchangeable. One member of each family is its default, so the bare family
-#' name (`"windatlas"`) resolves to the most common measure.
+#' `measure`, for example `windatlas_speed`. They are not interchangeable. One
+#' member of each family is its default, so the family name alone
+#' (`"windatlas"`) resolves to that member.
 #'
 #' @param family Optional family name; return only that family's members.
 #' @return A data frame with one row per palette and columns `name`, `title`,
@@ -115,15 +115,15 @@
 #'   a hierarchy), `breaks`, `unit` and `builtin`.
 #'
 #'   Every colour `n` counts is one the palette file declares itself. A palette
-#'   that `extends` another inherits its taxonomy — names, labels, aliases,
-#'   hierarchy, orderings — but never its colours.
+#'   that `extends` another inherits its taxonomy (names, labels, aliases,
+#'   hierarchy and orderings) but never its colours.
 #' @examples
 #' energypal_info()
 #'
 #' # what a family offers
 #' energypal_info(family = "windatlas")
 #'
-#' # just the continuous palettes
+#' # the continuous palettes
 #' i <- energypal_info()
 #' i[i$type == "continuous", c("name", "measure", "unit")]
 #' @seealso [energypal()] to retrieve a palette, [energypal_register()] to add one.
@@ -184,10 +184,10 @@ energypal_info <- function(family = NULL) {
 }
 
 .chr1 <- function(x) if (is.null(x) || !length(x)) NA_character_ else as.character(x)[1]
-                  
-                  # A palette is continuous when it says so, or when its `colors:` block is an
-                  # unnamed sequence of stops rather than a map of named entries.
-                  .palette_type <- function(spec) {
+
+# A palette is continuous when it says so, or when its `colors:` block is an
+# unnamed sequence of stops rather than a map of named entries.
+.palette_type <- function(spec) {
   t <- .chr1(spec$meta$type)
   if (!is.na(t) && nzchar(t)) {
     if (!t %in% c("discrete", "continuous")) {
@@ -264,6 +264,7 @@ energypal_spec <- function(palette = NULL, file = NULL, force = FALSE) {
   spec <- yaml::read_yaml(path)
   spec <- .resolve_extends(spec, path)
   .cache_set(key, spec)
+  spec
 }
 
 # Merge a palette over the one named by meta.extends. `seen` guards against
@@ -293,6 +294,10 @@ energypal_spec <- function(palette = NULL, file = NULL, force = FALSE) {
                                        spec$properties %||% list())
   if (!length(spec$orders)) spec$orders <- NULL
   if (!length(spec$properties)) spec$properties <- NULL
+  # The names of the levels go with the taxonomy.
+  if (is.null(spec$meta$levels) && !is.null(base$meta$levels)) {
+    spec$meta$levels <- base$meta$levels
+  }
   spec
 }
 
@@ -539,9 +544,9 @@ energypal_write <- function(pal, file) {
 #' `meta$attribution` it requires. This is the standard every palette in the
 #' package must meet, and what a contributed palette is held to.
 #'
-#' It is *not* applied to palettes you register yourself. Your own colours need
-#' no licence statement, and [energypal_register()] validates leniently so that
-#' a project palette is a two-line file rather than a paperwork exercise.
+#' It is not applied to registered palettes. Custom colours need no licence
+#' statement, and [energypal_register()] validates without the provenance
+#' requirement, so a project palette can be a file of two lines.
 #'
 #' @param x A palette specification (from [energypal_spec()] or
 #'   [energypal_create()]), or a path to a palette file.
@@ -550,7 +555,7 @@ energypal_write <- function(pal, file) {
 #'   reason to call this directly is to check a palette meant for sharing.
 #' @return Invisibly `TRUE`. Throws an error describing every problem found.
 #' @examples
-#' # your own colours: structure only
+#' # custom colours: structure only
 #' energypal_validate(energypal_create(c(Coal = "#2C2C2C")), strict = FALSE)
 #'
 #' # what a shipped palette must satisfy
@@ -578,13 +583,22 @@ energypal_validate <- function(x, name = NULL, strict = TRUE) {
   }
 
   if (!is.null(x$colors) && length(x$colors)) {
-    cols <- .collect_colors(x$colors)
+    # An unnamed `colors:` block is a sequence of stops, which the tree walk
+    # below would pass over: it visits named entries only.
+    stops <- is.null(names(x$colors))
+    cols <- if (stops) {
+      s <- as.character(unlist(x$colors, use.names = FALSE))
+      stats::setNames(s, paste("stop", seq_along(s)))
+    } else {
+      .collect_colors(x$colors)
+    }
     bad <- cols[!is.na(cols) & !.is_hex(cols)]
     if (length(bad)) {
       problems <- c(problems, sprintf("not valid hex colours: %s",
                                       paste(sprintf("%s = '%s'", names(bad), bad),
                                             collapse = ", ")))
     }
+    if (stops) problems <- c(problems, .check_breaks(x$breaks, length(cols)))
   }
 
   # Provenance is mandatory. Colours taken from a published source carry
@@ -708,8 +722,26 @@ energypal_validate_families <- function() {
 }
 
 .is_hex <- function(x) grepl("^#[0-9A-Fa-f]{6}$", x)
-                    
-                    # Every colour anywhere in a node tree, named by entry.
+
+# Problems with the declared breaks of a continuous palette of `n_stops`
+# colours. Breaks are optional; when present they bound the bins, so there is
+# one fewer than the stops and they must increase.
+.check_breaks <- function(breaks, n_stops) {
+  if (is.null(breaks) || !length(breaks)) return(character())
+  brk <- unlist(breaks, use.names = FALSE)
+  if (!is.numeric(brk) || anyNA(brk)) return("`breaks:` must be numeric")
+  out <- character()
+  if (any(diff(brk) <= 0)) {
+    out <- c(out, "`breaks:` must be strictly increasing")
+  }
+  if (length(brk) != n_stops - 1L) {
+    out <- c(out, sprintf(
+      "%d breaks for %d colour stops - a continuous palette needs one break fewer than its stops",
+      length(brk), n_stops))
+  }
+  out
+}
+
 # Every colour in a tree, keyed by path, for the validator's hex check.
 .collect_colors <- function(nodes, prefix = "") {
   out <- character()

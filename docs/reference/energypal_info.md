@@ -26,8 +26,8 @@ A data frame with one row per palette and columns `name`, `title`,
 has a hierarchy), `breaks`, `unit` and `builtin`.
 
 Every colour `n` counts is one the palette file declares itself. A
-palette that `extends` another inherits its taxonomy — names, labels,
-aliases, hierarchy, orderings — but never its colours.
+palette that `extends` another inherits its taxonomy (names, labels,
+aliases, hierarchy and orderings) but never its colours.
 
 ## Details
 
@@ -40,10 +40,9 @@ step with the files on disk.
 
 An atlas publishes several quantities and styles each differently, so
 its scales ship as separate palettes grouped by `family` and
-distinguished by `measure` — `windatlas_speed`, `windatlas_density` and
-so on. They are not interchangeable. One member of each family is its
-default, so the bare family name (`"windatlas"`) resolves to the most
-common measure.
+distinguished by `measure`, for example `windatlas_speed`. They are not
+interchangeable. One member of each family is its default, so the family
+name alone (`"windatlas"`) resolves to that member.
 
 ## See also
 
@@ -56,36 +55,58 @@ to add one.
 
 ``` r
 energypal_info()
-#>               name                                             title
-#> 1         carriers                                   Energy carriers
-#> 2              eia         EIA Annual Energy Outlook (approximation)
-#> 3              epa      EPA greenhouse gas inventory (approximation)
-#> 4             ipcc      IPCC AR6 WGIII energy supply (approximation)
-#> 5             owid      Our World in Data energy mix (approximation)
-#> 6   solaratlas_ghi                            Global Solar Atlas GHI
-#> 7 solaratlas_pvout                      Global Solar Atlas PV output
-#> 8     technologies                   Energy technologies and sectors
-#> 9  windatlas_speed Global Wind Atlas mean wind speed (approximation)
-#>                                                                                                                                                                                                                                                                                              source
-#> 1                                                                                                                                                                                                                              IPCC 2006 Guidelines, IEA World Energy Balances, EIA fuel categories
-#> 2                                                                                                                                                                                                                          EIA Annual Energy Outlook 2023, Fig. ES-1 "Energy consumption by source"
-#> 3                                                                                                                                                                                              EPA Inventory of U.S. Greenhouse Gas Emissions and Sinks, Ch. 2 "Trends in Greenhouse Gas Emissions"
-#> 4                                                                                                                                                                                                                      IPCC AR6 WGIII, Chapter 3, Fig. 3.8 "Energy Supply in Illustrative Pathways"
-#> 5                                                                                                                                                                                                                                                Our World in Data, "Energy Mix" interactive charts
-#> 6                                                                                                                                                                                                              Global Solar Atlas 2.0 world GHI poster map (World_GHI_poster-map_1500x800mm-300dpi)
-#> 7                                                                                                                                                                                                          Global Solar Atlas 2.0 world PVOUT poster map (World_PVOUT_poster-map_1500x800mm-300dpi)
-#> 8                                                                                                                                                                                                                           IEA Energy Technology Perspectives, IPCC 2006 Guidelines (Vol.2 Energy)
-#> 9 Approximation. Derived from an earlier version of the Global Wind Atlas for the merra2ools package (c. 2020); values recovered by sampling that package's figure legend, the defining object (palette.windatlas) having been lost. Atlas version unconfirmed and not verified against GWA 3 or 4.
-#>       family measure default       type  n nested breaks      unit builtin
-#> 1       <NA>    <NA>   FALSE   discrete 93   TRUE      0      <NA>    TRUE
-#> 2       <NA>    <NA>   FALSE   discrete 12   TRUE      0      <NA>    TRUE
-#> 3       <NA>    <NA>   FALSE   discrete 12   TRUE      0      <NA>    TRUE
-#> 4       <NA>    <NA>   FALSE   discrete 11   TRUE      0      <NA>    TRUE
-#> 5       <NA>    <NA>   FALSE   discrete 12   TRUE      0      <NA>    TRUE
-#> 6 solaratlas     ghi    TRUE continuous 28  FALSE     27 kWh/m2/yr    TRUE
-#> 7 solaratlas   pvout   FALSE continuous 24  FALSE     23   kWh/kWp    TRUE
-#> 8       <NA>    <NA>   FALSE   discrete 80   TRUE      0      <NA>    TRUE
-#> 9  windatlas   speed    TRUE continuous 31  FALSE     30       m/s    TRUE
+#>                name                                             title
+#> 1          carriers                                   Energy carriers
+#> 2             costs                                   Cost components
+#> 3               eia         EIA Annual Energy Outlook (approximation)
+#> 4    epa_generation            EPA Power Profiler generation fuel mix
+#> 5           epa_ghg      EPA greenhouse gas inventory (approximation)
+#> 6              ipcc      IPCC AR6 WGIII energy supply (approximation)
+#> 7              owid      Our World in Data energy mix (approximation)
+#> 8         processes                                  Energy processes
+#> 9             pypsa                            PyPSA-Eur technologies
+#> 10   solaratlas_ghi                            Global Solar Atlas GHI
+#> 11 solaratlas_pvout                      Global Solar Atlas PV output
+#> 12  windatlas_speed Global Wind Atlas mean wind speed (approximation)
+#>                                                                                                                                                                                                                                                                                               source
+#> 1                                                                                                                                                                                                                               IPCC 2006 Guidelines, IEA World Energy Balances, EIA fuel categories
+#> 2                                                                                                                                                                                                                                                                                          energypal
+#> 3                                                                                                                                                                                                                           EIA Annual Energy Outlook 2023, Fig. ES-1 "Energy consumption by source"
+#> 4                                                                                                                                                                                                                                 EPA Power Profiler, fuel mix chart (eGRID generation resource mix)
+#> 5                                                                                                                                                                                               EPA Inventory of U.S. Greenhouse Gas Emissions and Sinks, Ch. 2 "Trends in Greenhouse Gas Emissions"
+#> 6                                                                                                                                                                                                                       IPCC AR6 WGIII, Chapter 3, Fig. 3.8 "Energy Supply in Illustrative Pathways"
+#> 7                                                                                                                                                                                                                                                 Our World in Data, "Energy Mix" interactive charts
+#> 8                                                                                                                                                                                                                            IEA Energy Technology Perspectives, IPCC 2006 Guidelines (Vol.2 Energy)
+#> 9                                                                                                                                                                                                                                                    PyPSA-Eur `plotting.default.yaml` `tech_colors`
+#> 10                                                                                                                                                                                                              Global Solar Atlas 2.0 world GHI poster map (World_GHI_poster-map_1500x800mm-300dpi)
+#> 11                                                                                                                                                                                                          Global Solar Atlas 2.0 world PVOUT poster map (World_PVOUT_poster-map_1500x800mm-300dpi)
+#> 12 Approximation. Derived from an earlier version of the Global Wind Atlas for the merra2ools package (c. 2020); values recovered by sampling that package's figure legend, the defining object (palette.windatlas) having been lost. Atlas version unconfirmed and not verified against GWA 3 or 4.
+#>        family    measure default       type   n nested breaks        unit
+#> 1        <NA>       <NA>   FALSE   discrete  66   TRUE      0        <NA>
+#> 2        <NA>       <NA>   FALSE   discrete  24   TRUE      0        <NA>
+#> 3        <NA>       <NA>   FALSE   discrete  12   TRUE      0        <NA>
+#> 4         epa generation   FALSE   discrete  13   TRUE      0         MWh
+#> 5         epa        ghg    TRUE   discrete  12   TRUE      0 MMT CO2 eq.
+#> 6        <NA>       <NA>   FALSE   discrete  11   TRUE      0        <NA>
+#> 7        <NA>       <NA>   FALSE   discrete  12   TRUE      0        <NA>
+#> 8        <NA>       <NA>   FALSE   discrete 115   TRUE      0        <NA>
+#> 9        <NA>       <NA>   FALSE   discrete  21   TRUE      0        <NA>
+#> 10 solaratlas        ghi    TRUE continuous  28  FALSE     27   kWh/m2/yr
+#> 11 solaratlas      pvout   FALSE continuous  24  FALSE     23     kWh/kWp
+#> 12  windatlas      speed    TRUE continuous  31  FALSE     30         m/s
+#>    builtin
+#> 1     TRUE
+#> 2     TRUE
+#> 3     TRUE
+#> 4     TRUE
+#> 5     TRUE
+#> 6     TRUE
+#> 7     TRUE
+#> 8     TRUE
+#> 9     TRUE
+#> 10    TRUE
+#> 11    TRUE
+#> 12    TRUE
 
 # what a family offers
 energypal_info(family = "windatlas")
@@ -96,11 +117,11 @@ energypal_info(family = "windatlas")
 #>      family measure default       type  n nested breaks unit builtin
 #> 1 windatlas   speed    TRUE continuous 31  FALSE     30  m/s    TRUE
 
-# just the continuous palettes
+# the continuous palettes
 i <- energypal_info()
 i[i$type == "continuous", c("name", "measure", "unit")]
-#>               name measure      unit
-#> 6   solaratlas_ghi     ghi kWh/m2/yr
-#> 7 solaratlas_pvout   pvout   kWh/kWp
-#> 9  windatlas_speed   speed       m/s
+#>                name measure      unit
+#> 10   solaratlas_ghi     ghi kWh/m2/yr
+#> 11 solaratlas_pvout   pvout   kWh/kWp
+#> 12  windatlas_speed   speed       m/s
 ```

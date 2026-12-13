@@ -119,24 +119,17 @@ test_that("an unknown palette name reports what is available", {
   expect_error(energypal("no-such-palette"), "carriers")
 })
 
-test_that("the combined palette colours every entry of the energy palettes", {
-  info <- energypal_info()
-  discrete <- info$name[info$builtin & info$type == "discrete"]
-  combined <- grep("^combined_", discrete, value = TRUE)
-  expect_identical(combined, "combined_shades")
-  # listed after every other palette
-  expect_identical(utils::tail(info$name[info$builtin], 1), combined)
-  # cost components are not energy carriers
-  others <- setdiff(discrete, c(combined, "costs"))
-  columns <- unique(unlist(lapply(others, function(p) names(energypal(p)))))
-
-  for (nm in combined) {
-    tab <- energypal_table(nm, include_groups = TRUE)
-    expect_true(all(grepl("^#[0-9A-F]{6}$", tab$color)), info = nm)
-    expect_true(all(columns %in% names(energypal(nm))), info = nm)
-  }
-  # shades: no two entries under one parent share a colour
-  tab <- energypal_table("combined_shades", include_groups = TRUE)
-  above <- ifelse(grepl(">", tab$path, fixed = TRUE), sub(">[^>]*$", "", tab$path), "")
-  expect_false(any(unlist(tapply(tab$color, above, duplicated))))
+test_that("the carriers palette is the column side of a balance", {
+  tab <- energypal_table("carriers", include_groups = TRUE)
+  expect_true(all(c("Crude", "OilShaleAndSands", "Peat", "SyntheticLiquids") %in%
+                    tab$name[tab$type == "subtype"]))
+  # hydrogen-based fuels are one carrier: derivatives and e-fuels together
+  expect_true("HydrogenBasedFuels" %in% tab$name[tab$type == "carrier"])
+  expect_false(any(c("HydrogenDerivatives", "SyntheticFuels") %in% tab$name))
+  m <- energypal_match(c("hydrogen derivatives", "e-fuels", "synthetic fuels"),
+                       palette = "carriers", warn = FALSE)
+  expect_identical(unique(m$matched), "HydrogenBasedFuels")
+  # a group and the carrier under it share a label only where they are the same
+  car <- tab[tab$type == "carrier" & tab$name != tab$parent, ]
+  expect_false(any(car$label_default == tab$label_default[match(car$parent, tab$name)]))
 })

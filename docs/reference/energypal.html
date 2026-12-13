@@ -11,7 +11,7 @@ energypal_info() lists what is available."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,11 +19,18 @@ energypal_info() lists what is available."><meta property="og:image" content="ht
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/energypal.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-cheat-sheets" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cheat sheets</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-cheat-sheets"><li><a class="dropdown-item" href="../articles/cheatsheet-energypal.html">Colours for energy charts</a></li>
+    <li><a class="dropdown-item" href="../articles/cheatsheet-palettes.html">The palettes</a></li>
+  </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with energypal</a></li>
-    <li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/palettes.html">The palettes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -93,7 +100,7 @@ palette holds.</p></dd>
 <dd><p>How to sequence the colours. <code>NULL</code> or <code>"spec"</code> keeps file
 order; otherwise the name of an ordering declared in the palette
 (<code>"carbon_intensity"</code>, <code>"dispatchability"</code>, <code>"merit_order"</code>,
-<code>"renewability"</code>), the name of a numeric property (sorted descending), one
+<code>"renewability"</code>, <code>"firmness"</code>), the name of a numeric property (sorted descending), one
 of the computed orderings <code>"alpha"</code>, <code>"hue"</code>, <code>"lightness"</code>, <code>"chroma"</code>, or
 an explicit character vector of entry names. See <code><a href="energypal_orders.html">energypal_orders()</a></code>.</p>
 <p><strong>Presentation only.</strong> Orderings, and the numeric properties behind them,
@@ -111,7 +118,7 @@ validated figures, and must not be used in calculations.</p></dd>
 
 
 <dt id="arg-include-carriers">include_carriers<a class="anchor" aria-label="anchor" href="#arg-include-carriers"></a></dt>
-<dd><p>Logical; include carrier or technology entries — the
+<dd><p>Logical; include carrier or technology entries, the
 main level of the palette (default <code>TRUE</code>).</p></dd>
 
 
@@ -141,12 +148,12 @@ numeric suffix to duplicates (default <code>TRUE</code>).</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>By default you get the palette's main level only — the carriers or
-technologies themselves, 17 of them for <code>"carriers"</code>. The aggregate groups
+    <p>By default the result holds the main level of the palette only: the
+carriers or processes, 16 of them for <code>"carriers"</code>. The aggregate groups
 above them (<code>FossilFuels</code>, <code>Renewable</code>) and the subtypes below
 (<code>Anthracite</code>, <code>Lignite</code>) are available through <code>include_groups</code> and
-<code>include_subtypes</code>, but are off by default because a plotting palette wants
-distinct colours, and adjacent subtypes are deliberately near-identical.</p>
+<code>include_subtypes</code>. They are excluded by default because a plotting palette
+requires distinct colours, and adjacent subtypes are similar by design.</p>
 <p>Palettes are plain YAML files, so a project can supply its own via <code>file =</code>
 or <code><a href="energypal_register.html">energypal_register()</a></code> and use it everywhere a built-in name works.</p>
     </div>
@@ -159,18 +166,16 @@ map data labels to colours.</p></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The default carrier palette: 17 colours, one per carrier</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The default carrier palette: 18 colours, one per carrier</span></span></span>
 <span class="r-in"><span><span class="fu">energypal</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          FossilCoal           FossilOil           FossilGas           Bioenergy </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           "#2C2C2C"           "#8B4513"           "#4682B4"           "#228B22" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               Hydro                Wind               Solar          Geothermal </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           "#0080FF"           "#87CEEB"           "#FFA500"           "#CD853F" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     OtherRenewables             Nuclear         Electricity                Heat </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           "#32CD32"           "#FFD700"           "#1F4BA8"           "#CC5500" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            Hydrogen HydrogenDerivatives      SyntheticFuels             Storage </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           "#00B5E2"           "#008FB4"           "#B5651D"           "#9370DB" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               Other </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           "#C0C0C0" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         FossilCoal          FossilOil          FossilGas          Bioenergy </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          "#4A5560"          "#8B4513"          "#4682B4"          "#228B22" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              Hydro               Wind              Solar         Geothermal </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          "#0080FF"          "#87CEEB"          "#FFD700"          "#A4243B" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              Ocean    OtherRenewables            Nuclear        Electricity </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          "#006D8F"          "#32CD32"          "#FFA500"          "#1F4BA8" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               Heat           Hydrogen HydrogenBasedFuels              Other </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          "#D62828"          "#00B5E2"          "#E0707F"          "#C0C0C0" </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A published report's colours, same identifiers</span></span></span>
 <span class="r-in"><span><span class="fu">energypal</span><span class="op">(</span><span class="st">"ipcc"</span><span class="op">)</span></span></span>
@@ -183,35 +188,35 @@ map data labels to colours.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NonBiomassRenewables </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            "#98FB98" </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Brewer-style: just the first few</span></span></span>
+<span class="r-in"><span><span class="co"># the first five colours</span></span></span>
 <span class="r-in"><span><span class="fu">energypal</span><span class="op">(</span><span class="st">"eia"</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FossilCoal  FossilOil  FossilGas  Bioenergy      Hydro </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  "#3C3C3C"  "#8B4513"  "#6495ED"  "#90EE90"  "#00CED1" </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Readable names for legends</span></span></span>
 <span class="r-in"><span><span class="fu">energypal</span><span class="op">(</span><span class="st">"carriers"</span>, label_style <span class="op">=</span> <span class="st">"long"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 Coal                  Oil          Natural Gas </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            "#2C2C2C"            "#8B4513"            "#4682B4" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            Bioenergy  Hydroelectric Power                 Wind </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            "#228B22"            "#0080FF"            "#87CEEB" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                Solar           Geothermal     Other Renewables </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            "#FFA500"            "#CD853F"            "#32CD32" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              Nuclear          Electricity                 Heat </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            "#FFD700"            "#1F4BA8"            "#CC5500" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             Hydrogen Hydrogen Derivatives      Synthetic Fuels </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            "#00B5E2"            "#008FB4"            "#B5651D" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Energy Storage                Other </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            "#9370DB"            "#C0C0C0" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Coal and Coal Products   Oil and Oil Products            Natural Gas </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              "#4A5560"              "#8B4513"              "#4682B4" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              Bioenergy                  Hydro                   Wind </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              "#228B22"              "#0080FF"              "#87CEEB" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  Solar             Geothermal           Ocean Energy </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              "#FFD700"              "#A4243B"              "#006D8F" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Other Renewables                Nuclear            Electricity </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              "#32CD32"              "#FFA500"              "#1F4BA8" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   Heat               Hydrogen   Hydrogen-based Fuels </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              "#D62828"              "#00B5E2"              "#E0707F" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  Other </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              "#C0C0C0" </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The full hierarchy, groups and fuel subtypes included</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu">energypal</span><span class="op">(</span><span class="st">"carriers"</span>, include_groups <span class="op">=</span> <span class="cn">TRUE</span>, include_subtypes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 93</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 66</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># What is available</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="energypal_info.html">energypal_info</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">name</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "carriers"         "eia"              "epa"              "ipcc"            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "owid"             "solaratlas_ghi"   "solaratlas_pvout" "technologies"    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [9] "windatlas_speed" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "carriers"         "costs"            "eia"              "epa_generation"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5] "epa_ghg"          "ipcc"             "owid"             "processes"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] "pypsa"            "solaratlas_ghi"   "solaratlas_pvout" "windatlas_speed" </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

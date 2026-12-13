@@ -1,6 +1,6 @@
 test_that("no colour in any palette collapses, at any n", {
   # The regression this replaces: the old HSV implementation moved lightness
-  # upward only and clamped at 1, so Solar (#FFA500) and Nuclear (#FFD700)
+  # upward only and clamped at 1, so Solar (#FFD700) and Nuclear (#FFA500)
   # returned a single colour for every requested variation, silently.
   info <- energypal_info()
   for (p in info$name) {
@@ -99,14 +99,14 @@ test_that("energypal_colors(gradient = TRUE) shades repeated carriers", {
   got <- energypal_colors(c("COAL1", "COAL2", "COAL3", "SOLAR_NY"), gradient = TRUE)
   expect_length(got, 4)
   expect_length(unique(got[1:3]), 3)             # three distinct coal shades
-  expect_identical(unname(got[4]), "#FFA500")    # solar untouched, only one label
+  expect_identical(unname(got[4]), "#FFD700")    # solar untouched, only one label
 })
 
 test_that("gradient groups by carrier, not by colour", {
-  # FossilCoal and OtherFossilCoal are both #2C2C2C but are different carriers,
-  # so one label each means no shading is applied to either.
-  got <- energypal_colors(c("FossilCoal", "OtherFossilCoal"), gradient = TRUE, warn = FALSE)
-  expect_identical(unname(got), c("#2C2C2C", "#2C2C2C"))
+  # FossilOil and Crude are both #8B4513 but are different entries, so one
+  # label each means no shading is applied to either.
+  got <- energypal_colors(c("FossilOil", "Crude"), gradient = TRUE, warn = FALSE)
+  expect_identical(unname(got), c("#8B4513", "#8B4513"))
 })
 
 test_that("gradient leaves unresolved labels alone", {

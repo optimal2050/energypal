@@ -88,3 +88,13 @@ test_that("every family member declares a unit, since the quantities differ", {
   expect_false(any(is.na(fam_rows$unit)))
   expect_false(any(is.na(fam_rows$measure)))
 })
+
+test_that("the epa family resolves to the inventory palette", {
+  expect_identical(energypal("epa"), energypal("epa_ghg"))
+  info <- energypal_info(family = "epa")
+  expect_setequal(info$name, c("epa_ghg", "epa_generation"))
+  # the generation mix colours every OWID series but Other
+  m <- energypal_match(unique(owid_energy_mix$source), palette = "epa_generation",
+                       warn = FALSE)
+  expect_false(anyNA(m$color))
+})

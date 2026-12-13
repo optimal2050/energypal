@@ -12,11 +12,12 @@ energypal_match(
   case_sensitive = FALSE,
   max_distance = 0.4,
   warn = TRUE,
-  include_full_palette = FALSE
+  include_full_palette = FALSE,
+  backup_palette = NULL
 )
 }
 \arguments{
-\item{sources}{Character vector of labels from your data. Repeats are allowed;
+\item{sources}{Character vector of labels from the data. Repeats are allowed;
 the result has one row per distinct label.}
 
 \item{palette}{Name of a built-in or registered palette. Defaults to the
@@ -29,7 +30,9 @@ otherwise any of \code{"exact"}, \code{"canonical"}, \code{"alias"}, \code{"fuzz
 \code{"contains"}.}
 
 \item{case_sensitive}{Logical; if \code{TRUE} the exact stage respects case
-(default \code{FALSE}). Later stages are case-insensitive by construction.}
+(default \code{FALSE}). Later stages are case-insensitive by construction.
+Where entry names differ only in case, a label written exactly as one of
+them matches that one either way.}
 
 \item{max_distance}{Maximum normalised edit distance for the fuzzy stage,
 between 0 and 1 (default \code{0.4}).}
@@ -39,25 +42,32 @@ between 0 and 1 (default \code{0.4}).}
 
 \item{include_full_palette}{Logical; append palette entries that nothing in
 \code{sources} matched (default \code{FALSE}).}
+
+\item{backup_palette}{Optional character vector of palette names. A label
+that \code{palette} leaves without a colour, because it does not publish the
+entry or does not resolve the label, is matched against each of these in
+turn, and the first colour found is used.}
 }
 \value{
 A data frame with one row per distinct source and columns \code{original},
 \code{matched} (entry name, or \code{NA}), \code{color}, \code{method} (which stage resolved it)
-and \code{candidates} (\verb{;}-separated, when the match was ambiguous).
+and \code{candidates} (\verb{;}-separated, when the match was ambiguous). With
+\code{backup_palette}, a further column \code{palette} names the palette that
+resolved each label.
 }
 \description{
-Resolves the source labels found in real datasets to the canonical entries of
-a palette, and reports how each was resolved. Use this when you want to see or
-audit the mapping; use \code{\link[=energypal_colors]{energypal_colors()}} when you just want the colours.
+Resolves the source labels found in datasets to the canonical entries of a
+palette, and reports how each was resolved. The function serves to inspect
+or audit the mapping; \code{\link[=energypal_colors]{energypal_colors()}} returns the colours alone.
 }
 \details{
 Matching proceeds in stages and stops at the first that succeeds for a given
 label: exact, canonicalised (case, spacing, punctuation and digits removed),
 declared alias, fuzzy (string distance), and finally containment, which
-catches labels like \code{"Coal_Plant_2"}.
+resolves labels such as \code{"Coal_Plant_2"}.
 
-Aliases are declared in the palette file, so a project that supplies its own
-palette can teach the matcher its own vocabulary without any code.
+Aliases are declared in the palette file, so a custom palette can carry the
+vocabulary of a project without any code.
 }
 \examples{
 energypal_match(c("Coal", "natural gas", "Solar PV", "COAL1"))
@@ -67,6 +77,10 @@ energypal_match(unique(owid_energy_mix$source))
 
 # restrict to strict matching only
 energypal_match(c("Coal", "nat gas"), method = c("exact", "canonical"))
+
+# colours the first palette does not publish, taken from a second
+energypal_match(c("Coal", "Wind", "Solar"), palette = "ipcc",
+                backup_palette = "carriers")
 }
 \seealso{
 \code{\link[=energypal_colors]{energypal_colors()}} for colours directly, \code{\link[=energypal]{energypal()}} for the palette.

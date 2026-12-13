@@ -5,12 +5,16 @@
 #                    like HydrogenDerivatives stay readable
 #   many palettes -> aligned rows, one per palette, sharing a column per entry,
 #                    so the same carrier can be compared down the page
+# and a third on request (layout = "rows"): each palette on rows of its own,
+# a swatch per entry with the palette's own label underneath.
 
 #' Plot energy palettes
 #'
 #' Draws the colours of a palette. Given several palette names, it draws them
 #' as aligned rows, one row per palette and one column per entry, which shows
-#' how published colour schemes differ.
+#' how published colour schemes differ. With `layout = "rows"`, each discrete
+#' palette is drawn on rows of its own instead: a swatch per entry, with the
+#' label the palette gives it underneath.
 #'
 #' @param palette Palette name, or a character vector of names to compare.
 #'   Defaults to the `energypal.palette` option, or `"carriers"`. Pass
@@ -24,6 +28,12 @@
 #'   by default, matching the plotting palette.
 #' @param show_hex Logical; show the hex code alongside the name in the
 #'   single-palette view (default `TRUE`).
+#' @param layout `"auto"` (default) draws a vertical list for one palette and
+#'   aligned rows for several. `"rows"` draws each discrete palette on rows of
+#'   its own, labelled in its own words.
+#' @param ncol With `layout = "rows"`, the number of swatches in a row; a
+#'   palette with more entries continues on further rows. `NULL` (default)
+#'   takes as many as fit at a readable width.
 #'
 #' @return Invisibly, the palette(s) drawn: a named colour vector for a single
 #'   palette, or a named list of them.
@@ -32,6 +42,9 @@
 #'
 #' # Compare published schemes
 #' energypal_show(c("carriers", "eia", "ipcc", "owid"))
+#'
+#' # Published schemes one by one, each in its own words
+#' energypal_show(c("eia", "ipcc", "owid"), layout = "rows")
 #'
 #' # Everything the package ships
 #' energypal_show(energypal_info()$name)
@@ -44,9 +57,32 @@ energypal_show <- function(palette = NULL,
                            label_style = c("default", "id", "short", "long"),
                            include_groups = FALSE,
                            include_subtypes = FALSE,
-                           show_hex = TRUE) {
+                           show_hex = TRUE,
+                           layout = c("auto", "rows"),
+                           ncol = NULL) {
   label_style <- match.arg(label_style)
+  layout <- match.arg(layout)
   if (is.null(palette) && is.null(file)) palette <- getOption("energypal.palette", "carriers")
+
+  if (layout == "rows") {
+    if (!is.null(ncol) && (length(ncol) != 1L || is.na(ncol) || ncol < 1 || ncol != round(ncol))) {
+      stop("`ncol` must be a positive whole number", call. = FALSE)
+    }
+    shown <- if (!is.null(file)) basename(file) else palette
+    pals <- lapply(seq_along(shown), function(i) {
+      spec <- if (!is.null(file)) energypal_spec(file = file) else energypal_spec(palette = palette[i])
+      if (.palette_type(spec) == "continuous") {
+        stop("`layout = \"rows\"` draws discrete palettes; `", shown[i], "` is continuous",
+             call. = FALSE)
+      }
+      energypal(palette = if (is.null(file)) palette[i], n = n, file = file,
+                label_style = label_style, include_groups = include_groups,
+                include_subtypes = include_subtypes)
+    })
+    names(pals) <- shown
+    .show_rows(pals, ncol = ncol)
+    return(invisible(if (length(pals) == 1L) pals[[1L]] else pals))
+  }
 
   if (!is.null(file) || length(palette) == 1L) {
     spec <- energypal_spec(palette = palette, file = file)
@@ -93,12 +129,22 @@ energypal_show <- function(palette = NULL,
 
 #' Plot the hierarchy of energy palettes
 #'
-#' Draws a discrete palette as a nested, vertical chart built on its nested
-#' scale ([energypal_scale()]): one column per frame (group, carrier and fuel)
-#' and one row per leaf, with each group and carrier spanning the rows of its
-#' leaves. Each cell takes the colour of its entry; an entry the palette does
-#' not colour is drawn white. Given several palette names, the palettes are
-#' drawn side by side with rows of equal height.
+#' Draws a discrete palette as a nested, vertical chart of its tree: one
+#' column per level, as deep as the palette goes, and one row per leaf, with
+#' each entry spanning the rows of the leaves beneath it. An entry with
+#' nothing beneath it spans the columns to its right, so a branch takes only
+#' the columns it has. The columns are headed by the level names the palette
+#' declares (group, carrier and type where it declares none). Each cell takes
+#' the colour of its entry; an entry the palette does not colour is drawn
+#' white. Given several palette names, the palettes are drawn side by side
+#' with rows of equal height.
+#'
+#' With `link`, a last column shows the entries of another palette that each
+#' entry is linked to: for `"processes"`, the carrier a process runs on;
+#' for `"carriers"`, the processes that run on a carrier. The link is
+#' the property one of the two palettes declares as naming entries of the
+#' other. An entry with more linked entries than leaves is given the rows
+#' they need.
 #'
 #' With `order`, the ordering is applied within each level: leaves are ordered
 #' within their carrier, carriers within their group, and each group follows
@@ -111,26 +157,26 @@ energypal_show <- function(palette = NULL,
 #' @param direction `1` (default) or `-1` to reverse the order.
 #' @param label_style How to label entries: `"default"`, `"id"`, `"short"` or
 #'   `"long"`.
+#' @param link Name of a palette whose linked entries are drawn in a last
+#'   column, or `NULL` (default) for none.
 #' @param ncol Number of columns each palette is drawn in (default `1`). With
-#'   more than one, the chart is cut between its top-level entries into
-#'   columns of about equal height, drawn side by side: a layout for a wide
-#'   page.
+#'   more than one, the chart is cut between groups into columns of about
+#'   equal height, drawn side by side: a layout for a wide page. A group is
+#'   never split, so a palette with few groups gives fewer columns.
 #'
 #' @return Invisibly, a named list with one data frame per palette: the cells
 #'   drawn, with columns `frame`, `name`, `label`, `color`, `from` and `to`
 #'   (first and last row).
 #' @examples
-#' if (requireNamespace("nestedscales", quietly = TRUE)) {
-#'   energypal_show_nested("costs")
-#'   energypal_show_nested("carriers", order = "carbon_intensity")
-#'   energypal_show_nested("combined_shades", ncol = 4)
-#' }
+#' energypal_show_nested("costs")
+#' energypal_show_nested("carriers", order = "carbon_intensity")
+#' energypal_show_nested("processes", ncol = 2)
 #' @seealso [energypal_show()] for flat views, [energypal_scale()] for the
 #'   nested scale.
 #' @export
 energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
                                   label_style = c("default", "id", "short", "long"),
-                                  ncol = 1) {
+                                  ncol = 1, link = NULL) {
   label_style <- match.arg(label_style)
   ncol <- as.integer(ncol)
   if (length(ncol) != 1L || is.na(ncol) || ncol < 1L) {
@@ -138,49 +184,154 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
   }
   if (is.null(palette)) palette <- getOption("energypal.palette", "carriers")
   cells <- lapply(palette, .nested_cells, order = order, direction = direction,
-                  label_style = label_style)
+                  label_style = label_style, link = link)
   names(cells) <- palette
   .draw_nested(cells, ncol = ncol)
   invisible(cells)
 }
 
-# The cells of one palette's nested chart, rows in drawing order.
-.nested_cells <- function(palette, order, direction, label_style) {
-  s <- energypal_scale(palette)
-  frames <- nestedscales::scale_frames(s)
-  lt <- as.data.frame(nestedscales::scale_leaftable(s))[frames]
+# The names of the first `depth` levels of a palette's tree: those it declares
+# (`meta.levels`), else group, carrier and type, and "level k" beyond them.
+.palette_levels <- function(palette, depth) {
+  lev <- unlist(energypal_spec(palette = palette)$meta$levels) %||%
+    c("group", "carrier", "type")
+  if (depth > length(lev)) lev <- c(lev, paste("level", seq(length(lev) + 1L, depth)))
+  lev[seq_len(depth)]
+}
+
+# `h` rows shared out among `k` cells, as evenly as whole rows allow.
+.split_rows <- function(h, k) h %/% k + (seq_len(k) <= h %% k)
+
+# The label of rows of a palette table in a label style; an entry with no
+# label of that style shows its default one, in words.
+.cell_labels <- function(tab, rows, label_style) {
+  col <- switch(label_style, id = "name", default = "label_default",
+                short = "label_short", long = "label_long")
+  lab <- tab[[col]][rows]
+  miss <- is.na(lab) | !nzchar(lab)
+  lab[miss] <- if (label_style == "id") tab$name[rows][miss] else
+    tab$label_default[rows][miss]
+  lab
+}
+
+# The row of a palette table an entry name stands for: the entry itself where
+# a group shares its name.
+.entry_row <- function(tab, name) {
+  i <- which(tab$name == name)
+  if (!length(i)) return(NA_integer_)
+  j <- i[tab$type[i] != "group"]
+  if (length(j)) j[1L] else i[1L]
+}
+
+# The property of `palette` whose values name entries of `target`, as its
+# declaration says (`_palette:`); NULL where it has none.
+.link_property <- function(palette, target) {
+  props <- energypal_spec(palette = palette)$properties
+  for (nm in names(props)) {
+    if (identical(.chr1(props[[nm]]$`_palette`), target)) return(nm)
+  }
+  NULL
+}
+
+# The entries of the palette `link` that the entries of `palette` are linked
+# to: by a property of `palette` naming them, or by a property of `link`
+# naming entries of `palette`. Returns the header of the link column and, per
+# row of `tab`, the linked entries.
+.nested_links <- function(palette, link, tab, label_style) {
+  if (!is.character(link) || length(link) != 1L || is.na(link) || !nzchar(link)) {
+    stop("`link` must be the name of one palette.", call. = FALSE)
+  }
+  other <- energypal_table(link, include_groups = TRUE)
+  entries <- function(j) {
+    data.frame(name = other$name[j], label = .cell_labels(other, j, label_style),
+               color = other$color[j], stringsAsFactors = FALSE)
+  }
+  own <- .link_property(palette, link)
+  back <- .link_property(link, palette)
+  if (!is.null(own)) {
+    has <- which(!is.na(tab[[own]]) & nzchar(tab[[own]]))
+    to <- vapply(tab[[own]][has], function(nm) .entry_row(other, nm), integer(1))
+    of <- stats::setNames(lapply(to[!is.na(to)], entries), has[!is.na(to)])
+    frame <- own
+  } else if (!is.null(back)) {
+    named <- other[[back]]
+    at <- vapply(named, function(nm) {
+      if (is.na(nm) || !nzchar(nm)) NA_integer_ else .entry_row(tab, nm)
+    }, integer(1))
+    of <- lapply(split(which(!is.na(at)), at[!is.na(at)]), entries)
+    frame <- link
+  } else {
+    stop("no link between '", palette, "' and '", link, "': neither declares a ",
+         "property that names the other's entries (`_palette:`).", call. = FALSE)
+  }
+  list(frame = frame, of = of)
+}
+
+# The cells of one palette's nested chart, rows in drawing order. The chart
+# has a column per level of the tree, as deep as the palette goes: a group is
+# in the first, the entries of a branch follow one level to a column, and an
+# entry with nothing beneath it spans the columns to its right. With `link`,
+# a last column holds the entries of that palette each entry is linked to.
+.nested_cells <- function(palette, order, direction, label_style, link = NULL) {
   tab <- energypal_table(palette, include_groups = TRUE,
                          order = if (is.null(order)) "spec" else order,
                          direction = direction)
-
-  # Rows of `tab` behind each cell, found by path: names repeat across levels.
   above <- sub(">[^>]*$", "", tab$path[grepl(">", tab$path, fixed = TRUE)])
-  is_leaf <- !tab$path %in% above
-  idx <- matrix(NA_integer_, nrow(lt), length(frames))
-  for (i in seq_len(nrow(lt))) {
-    leaf <- lt[[frames[length(frames)]]][i]
-    idx[i, length(frames)] <- which(is_leaf & tab$name == leaf)[1]
-    up <- character()
-    for (j in seq_along(frames[-length(frames)])) {
-      nm <- lt[[frames[j]]][i]
-      if (is.na(nm)) next
-      up <- c(up, nm)
-      idx[i, j] <- match(paste(up, collapse = ">"), tab$path)
-    }
-  }
+  leaf <- which(!tab$path %in% above)
+  groups <- tab$name[tab$type == "group"]
+
+  # Rows of `tab` on the way to each leaf, one column per level; names repeat
+  # across levels, so by path. A branch that does not start at a group starts
+  # in the second column.
+  steps <- lapply(leaf, function(i) {
+    p <- strsplit(tab$path[i], ">", fixed = TRUE)[[1]]
+    rows <- match(vapply(seq_along(p), function(k) {
+      paste(p[seq_len(k)], collapse = ">")
+    }, character(1)), tab$path)
+    if (p[1] %in% groups) rows else c(NA_integer_, rows)
+  })
+  depth <- max(lengths(steps))
+  idx <- matrix(unlist(lapply(steps, function(s) {
+    c(s, rep(s[length(s)], depth - length(s)))
+  })), ncol = depth, byrow = TRUE)
+  frames <- .palette_levels(palette, depth)
+  # a palette without groups has no column for them
+  used <- colSums(!is.na(idx)) > 0
+  idx <- idx[, used, drop = FALSE]
+  frames <- frames[used]
 
   # Ordering within each level: a member ranks by its first leaf.
-  rank <- idx[, length(frames)]
-  keys <- lapply(seq_along(frames), function(j) {
-    member <- apply(lt[seq_len(j)], 1, paste, collapse = ">")
-    stats::ave(rank, member, FUN = min)
+  keys <- lapply(seq_len(ncol(idx)), function(j) {
+    member <- apply(idx[, seq_len(j), drop = FALSE], 1, paste, collapse = ">")
+    stats::ave(leaf, member, FUN = min)
   })
-  ord <- do.call(base::order, keys)
-  lt <- lt[ord, , drop = FALSE]
-  idx <- idx[ord, , drop = FALSE]
+  idx <- idx[do.call(base::order, keys), , drop = FALSE]
 
-  lab_col <- switch(label_style, id = "name", default = "label_default",
-                    short = "label_short", long = "label_long")
+  # Rows: one to a leaf, more where an entry has more linked entries than
+  # leaves, so that each of them gets a row of its own.
+  links <- if (is.null(link)) NULL else .nested_links(palette, link, tab, label_style)
+  height <- rep(1L, nrow(idx))
+  blocks <- NULL
+  if (length(links$of)) {
+    linked <- as.integer(names(links$of))
+    # the linked entry a leaf belongs to: the deepest on its path
+    owner <- apply(idx, 1, function(r) {
+      hit <- r[r %in% linked]
+      if (length(hit)) hit[length(hit)] else -1L
+    })
+    run <- rle(owner)
+    last <- cumsum(run$lengths)
+    blocks <- data.frame(entry = run$values, first = last - run$lengths + 1L,
+                         last = last)[run$values > 0L, , drop = FALSE]
+    for (b in seq_len(nrow(blocks))) {
+      i <- blocks$first[b]:blocks$last[b]
+      n_linked <- nrow(links$of[[as.character(blocks$entry[b])]])
+      height[i] <- .split_rows(max(length(i), n_linked), length(i))
+    }
+  }
+  bottom <- cumsum(height)
+  top <- bottom - height + 1L
+
   out <- list()
   for (j in seq_along(frames)) {
     r <- idx[, j]
@@ -195,32 +346,39 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
       while (span < length(frames) && identical(idx[from[k], span + 1L], row)) {
         span <- span + 1L
       }
-      lab <- tab[[lab_col]][row]
-      if (is.null(lab) || is.na(lab) || !nzchar(lab)) lab <- tab$name[row]
       out[[length(out) + 1L]] <- data.frame(
-        frame = frames[j], span = span - j + 1L, name = tab$name[row], label = lab,
-        color = tab$color[row], from = from[k], to = to[k],
+        frame = frames[j], span = span - j + 1L, name = tab$name[row],
+        label = .cell_labels(tab, row, label_style),
+        color = tab$color[row], from = top[from[k]], to = bottom[to[k]],
         stringsAsFactors = FALSE)
     }
   }
+  # the link column: the linked entries of a block share its rows
+  for (b in seq_len(NROW(blocks))) {
+    e <- links$of[[as.character(blocks$entry[b])]]
+    first <- top[blocks$first[b]]
+    size <- .split_rows(bottom[blocks$last[b]] - first + 1L, nrow(e))
+    to <- first + cumsum(size) - 1L
+    out[[length(out) + 1L]] <- data.frame(
+      frame = links$frame, span = 1L, name = e$name, label = e$label,
+      color = e$color, from = to - size + 1L, to = to, stringsAsFactors = FALSE)
+  }
   out <- do.call(rbind, out)
-  attr(out, "frames") <- frames
-  attr(out, "rows") <- nrow(lt)
+  attr(out, "frames") <- c(frames, if (!is.null(links)) links$frame)
+  attr(out, "rows") <- sum(height)
   out
 }
 
 # The first row of each of `ncol` columns of a nested chart: the chart is cut
-# only between rows that no cell spans, at the cut nearest to an equal share
-# of the rows.
+# only where a cell of the first frame begins, so a group stays in one
+# column, at the cut nearest to an equal share of the rows.
 .nested_breaks <- function(x, ncol) {
   rows <- attr(x, "rows")
-  starts <- setdiff(seq_len(rows)[-1L],
-                    unlist(Map(function(a, b) if (b > a) (a + 1L):b,
-                               x$from, x$to)))
+  starts <- setdiff(sort(unique(x$from[x$frame == attr(x, "frames")[1]])), 1L)
   if (ncol < 2L || !length(starts)) return(1L)
   want <- rows * seq_len(ncol - 1L) / ncol + 1
   cut <- vapply(want, function(w) starts[which.min(abs(starts - w))], numeric(1))
-  as.integer(unique(c(1L, cut)))
+  as.integer(sort(unique(c(1L, cut))))
 }
 
 .draw_nested <- function(cells, ncol = 1L) {
@@ -231,9 +389,9 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
     first <- .nested_breaks(x, ncol)
     last <- c(first[-1] - 1L, attr(x, "rows"))
     for (i in seq_along(first)) {
-      part <- x[x$from >= first[i] & x$to <= last[i], , drop = FALSE]
-      part$from <- part$from - first[i] + 1L
-      part$to <- part$to - first[i] + 1L
+      part <- x[x$to >= first[i] & x$from <= last[i], , drop = FALSE]
+      part$from <- pmax(part$from, first[i]) - first[i] + 1L
+      part$to <- pmin(part$to, last[i]) - first[i] + 1L
       attr(part, "frames") <- attr(x, "frames")
       panels[[length(panels) + 1L]] <- list(
         cells = part, rows = last[i] - first[i] + 1L,
@@ -244,6 +402,8 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
   op <- graphics::par(mfrow = c(1L, length(panels)),
                       mar = c(0.3, 0.3, 3.2, 0.3))
   on.exit(graphics::par(op), add = TRUE)
+  # mfrow shrinks text when it lays out three or more panels; keep full size
+  graphics::par(cex = 1)
 
   for (panel in panels) {
     x <- panel$cells
@@ -257,8 +417,10 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
     graphics::mtext(frames, side = 3, at = (edge[-1] + edge[-(k + 1L)]) / 2,
                     line = 0.4, cex = 0.75, col = "grey30")
 
+    # the line height at the current point size; cin and csi follow the
+    # device's initial point size, not par(ps =)
     row_in <- graphics::par("pin")[2] / rows
-    cex <- min(0.8, 0.8 * row_in / graphics::par("cin")[2])
+    cex <- min(0.8, 0.8 * row_in / (1.2 * graphics::par("ps") / 72))
     for (i in seq_len(nrow(x))) {
       j <- match(x$frame[i], frames)
       x0 <- edge[j]
@@ -270,10 +432,8 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
                      border = if (coloured) "white" else "grey80", lwd = 0.5)
       ink <- if (!coloured) "grey45" else if (.is_dark(fill)) "white" else "black"
       lab <- x$label[i]
-      w <- graphics::strwidth(lab, cex = cex)
-      cx <- if (w > 0) min(cex, cex * 0.92 * (x1 - x0) / w) else cex
       graphics::text(x0 + 0.04 * (x1 - x0), (x$from[i] + x$to[i]) / 2, lab,
-                     adj = c(0, 0.5), cex = cx, col = ink)
+                     adj = c(0, 0.5), cex = .fit_cex(lab, 0.92 * (x1 - x0), cex), col = ink)
     }
   }
 }
@@ -300,6 +460,93 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
 # a grid of swatches draw the same weight - they sit next to each other on the
 # gallery page and a mismatch reads as an accident.
 .bar_half <- 0.42
+
+# The size at which text fits a width. A device may round the size of small
+# text, so text that has to shrink is measured again at each reduced size.
+.fit_cex <- function(lab, room, cex, units = "user") {
+  for (pass in seq_len(4L)) {
+    w <- max(graphics::strwidth(lab, units = units, cex = cex))
+    if (w <= room) break
+    cex <- cex * room / w
+  }
+  cex
+}
+
+# Rows of swatches: each palette on rows of its own, a swatch per entry with
+# its label underneath. A palette longer than a row continues on further rows
+# of about equal length. A label is set on up to three lines and shrinks where
+# a line is still too wide. The swatches share the height the labels leave.
+.show_rows <- function(pals, ncol = NULL) {
+  if (any(lengths(pals) == 0L)) stop("palette is empty", call. = FALSE)
+  left <- max(graphics::strwidth(names(pals), units = "inches", cex = 0.85)) + 0.15
+  op <- graphics::par(mai = c(0.05, left, 0.05, 0.05), xpd = NA)
+  on.exit(graphics::par(op), add = TRUE)
+  graphics::plot.new()
+  pin <- graphics::par("pin")
+  cex <- 0.8
+  em <- cex * graphics::par("ps") / 72
+  line <- 1.25 * em
+
+  # a swatch needs about five ems of width for its label to stay readable
+  cap <- if (is.null(ncol)) {
+    min(max(lengths(pals)), max(1L, floor(pin[1] / (5 * em))))
+  } else {
+    as.integer(ncol)
+  }
+  rows <- list()
+  for (p in seq_along(pals)) {
+    size <- .split_rows(length(pals[[p]]), ceiling(length(pals[[p]]) / cap))
+    first <- cumsum(c(1L, size))
+    for (i in seq_along(size)) {
+      rows[[length(rows) + 1L]] <- list(pal = p, idx = seq(first[i], length.out = size[i]),
+                                        head = i == 1L)
+    }
+  }
+  grid <- if (is.null(ncol)) max(vapply(rows, function(r) length(r$idx), integer(1))) else cap
+  room <- 0.94 * pin[1] / grid
+
+  width <- function(x) max(graphics::strwidth(x, units = "inches", cex = cex))
+  wrap <- function(lab) {
+    lines <- character()
+    for (word in strsplit(lab, " ", fixed = TRUE)[[1]]) {
+      k <- length(lines)
+      if (k && width(paste(lines[k], word)) <= room) {
+        lines[k] <- paste(lines[k], word)
+      } else {
+        lines <- c(lines, word)
+      }
+    }
+    if (length(lines) > 3L) lines <- c(lines[1:2], paste(lines[-(1:2)], collapse = " "))
+    lines
+  }
+  labs <- lapply(rows, function(r) lapply(names(pals[[r$pal]])[r$idx], wrap))
+  under <- vapply(labs, function(l) max(lengths(l)), integer(1)) * line + 0.3 * line
+  gap <- 0.45 * line
+  swatch <- max(0.6 * line, (pin[2] - sum(under) - length(rows) * gap) / length(rows))
+
+  # rows are laid out in inches from the top
+  graphics::plot.window(xlim = c(0, grid), ylim = c(pin[2], 0), xaxs = "i", yaxs = "i")
+  y <- 0
+  for (r in seq_along(rows)) {
+    pal <- pals[[rows[[r]]$pal]]
+    idx <- rows[[r]]$idx
+    k <- seq_along(idx)
+    y0 <- y + gap
+    y1 <- y0 + swatch
+    graphics::rect(k - 1, y0, k, y1, col = pal[idx], border = "white", lwd = 0.6)
+    for (j in k) {
+      lines <- labs[[r]][[j]]
+      graphics::text(j - 0.5, y1 + 0.2 * line, paste(lines, collapse = "\n"),
+                     adj = c(0.5, 1), cex = .fit_cex(lines, room, cex, units = "inches"))
+    }
+    if (rows[[r]]$head) {
+      graphics::mtext(names(pals)[rows[[r]]$pal], side = 2, at = (y0 + y1) / 2,
+                      las = 1, line = 0.3, cex = 0.85)
+    }
+    y <- y1 + under[r]
+  }
+  invisible(NULL)
+}
 
 # Vertical list: swatch, name, hex.
 .show_one <- function(pal, title, show_hex = TRUE) {

@@ -9,7 +9,8 @@ energypal_show_nested(
   order = NULL,
   direction = 1,
   label_style = c("default", "id", "short", "long"),
-  ncol = 1
+  ncol = 1,
+  link = NULL
 )
 }
 \arguments{
@@ -25,9 +26,12 @@ order of the palette file.}
 \code{"long"}.}
 
 \item{ncol}{Number of columns each palette is drawn in (default \code{1}). With
-more than one, the chart is cut between its top-level entries into
-columns of about equal height, drawn side by side: a layout for a wide
-page.}
+more than one, the chart is cut between groups into columns of about
+equal height, drawn side by side: a layout for a wide page. A group is
+never split, so a palette with few groups gives fewer columns.}
+
+\item{link}{Name of a palette whose linked entries are drawn in a last
+column, or \code{NULL} (default) for none.}
 }
 \value{
 Invisibly, a named list with one data frame per palette: the cells
@@ -35,24 +39,32 @@ drawn, with columns \code{frame}, \code{name}, \code{label}, \code{color}, \code
 (first and last row).
 }
 \description{
-Draws a discrete palette as a nested, vertical chart built on its nested
-scale (\code{\link[=energypal_scale]{energypal_scale()}}): one column per frame (group, carrier and fuel)
-and one row per leaf, with each group and carrier spanning the rows of its
-leaves. Each cell takes the colour of its entry; an entry the palette does
-not colour is drawn white. Given several palette names, the palettes are
-drawn side by side with rows of equal height.
+Draws a discrete palette as a nested, vertical chart of its tree: one
+column per level, as deep as the palette goes, and one row per leaf, with
+each entry spanning the rows of the leaves beneath it. An entry with
+nothing beneath it spans the columns to its right, so a branch takes only
+the columns it has. The columns are headed by the level names the palette
+declares (group, carrier and type where it declares none). Each cell takes
+the colour of its entry; an entry the palette does not colour is drawn
+white. Given several palette names, the palettes are drawn side by side
+with rows of equal height.
 }
 \details{
+With \code{link}, a last column shows the entries of another palette that each
+entry is linked to: for \code{"processes"}, the carrier a process runs on;
+for \code{"carriers"}, the processes that run on a carrier. The link is
+the property one of the two palettes declares as naming entries of the
+other. An entry with more linked entries than leaves is given the rows
+they need.
+
 With \code{order}, the ordering is applied within each level: leaves are ordered
 within their carrier, carriers within their group, and each group follows
 its highest-ranked member, so families stay together.
 }
 \examples{
-if (requireNamespace("nestedscales", quietly = TRUE)) {
-  energypal_show_nested("costs")
-  energypal_show_nested("carriers", order = "carbon_intensity")
-  energypal_show_nested("combined_shades", ncol = 4)
-}
+energypal_show_nested("costs")
+energypal_show_nested("carriers", order = "carbon_intensity")
+energypal_show_nested("processes", ncol = 2)
 }
 \seealso{
 \code{\link[=energypal_show]{energypal_show()}} for flat views, \code{\link[=energypal_scale]{energypal_scale()}} for the

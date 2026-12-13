@@ -16,8 +16,8 @@ A data frame with one row per palette and columns \code{name}, \code{title},
 a hierarchy), \code{breaks}, \code{unit} and \code{builtin}.
 
 Every colour \code{n} counts is one the palette file declares itself. A palette
-that \code{extends} another inherits its taxonomy — names, labels, aliases,
-hierarchy, orderings — but never its colours.
+that \code{extends} another inherits its taxonomy (names, labels, aliases,
+hierarchy and orderings) but never its colours.
 }
 \description{
 Lists the palettes that can be passed to \code{\link[=energypal]{energypal()}}, \verb{palette =} arguments
@@ -33,9 +33,9 @@ so it cannot fall out of step with the files on disk.
 
 An atlas publishes several quantities and styles each differently, so its
 scales ship as separate palettes grouped by \code{family} and distinguished by
-\code{measure} — \code{windatlas_speed}, \code{windatlas_density} and so on. They are not
-interchangeable. One member of each family is its default, so the bare family
-name (\code{"windatlas"}) resolves to the most common measure.
+\code{measure}, for example \code{windatlas_speed}. They are not interchangeable. One
+member of each family is its default, so the family name alone
+(\code{"windatlas"}) resolves to that member.
 }
 
 \examples{
@@ -44,7 +44,7 @@ energypal_info()
 # what a family offers
 energypal_info(family = "windatlas")
 
-# just the continuous palettes
+# the continuous palettes
 i <- energypal_info()
 i[i$type == "continuous", c("name", "measure", "unit")]
 }

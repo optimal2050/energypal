@@ -69,7 +69,7 @@ Returns a named vector of colours from a palette, in the style of
 }
 \details{
 By default the result holds the main level of the palette only: the
-carriers or technologies, 17 of them for \code{"carriers"}. The aggregate groups
+carriers or processes, 16 of them for \code{"carriers"}. The aggregate groups
 above them (\code{FossilFuels}, \code{Renewable}) and the subtypes below
 (\code{Anthracite}, \code{Lignite}) are available through \code{include_groups} and
 \code{include_subtypes}. They are excluded by default because a plotting palette
@@ -79,7 +79,7 @@ Palettes are plain YAML files, so a project can supply its own via \verb{file =}
 or \code{\link[=energypal_register]{energypal_register()}} and use it everywhere a built-in name works.
 }
 \examples{
-# The default carrier palette: 17 colours, one per carrier
+# The default carrier palette: 18 colours, one per carrier
 energypal()
 
 # A published report's colours, same identifiers

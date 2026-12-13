@@ -26,7 +26,8 @@ numeric property (sorted descending), one of the computed orderings
 \code{"alpha"}, \code{"hue"}, \code{"lightness"}, \code{"chroma"}, or an explicit character
 vector of entry names. See \code{\link[=energypal_orders]{energypal_orders()}}.
 
-\strong{Presentation only} — orderings arrange visuals and are not model inputs.}
+Orderings are for presentation only: they arrange visuals and are not
+model inputs.}
 
 \item{direction}{\code{1} (default) or \code{-1} to reverse the chosen order.}
 }

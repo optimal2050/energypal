@@ -1,19 +1,24 @@
-test_that("the split into carriers.yml/technologies.yml preserved both palettes", {
-  # 93 is the pre-split carrier count and must not drift: the split was meant to
-  # be content-identical. Asserted against the full table rather than energypal(),
-  # whose defaults show only the main level.
-  expect_length(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE), 93)
+test_that("the split into carriers.yml/processes.yml preserved both palettes", {
+  # 93 at the split, which was content-identical; the Trade group, its carrier
+  # and two subtypes came and went, as did storage. Asserted against the
+  # full table rather than energypal(), whose defaults show only the main level.
+  expect_length(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE), 66)
 
-  # technologies was 76 at the split and gained OilFired plus its three subtypes,
-  # because oil-fired generation was missing from the taxonomy entirely.
-  expect_length(energypal("technologies", include_groups = TRUE, include_subtypes = TRUE), 80)
-  expect_true("OilFired" %in% energypal_table("technologies")$name)
+  # processes holds power generation, transformation and transmission, and the
+  # sectors of final demand with their branches.
+  expect_length(energypal("processes", include_groups = TRUE, include_subtypes = TRUE), 115)
+  # every technology that names a carrier names one the carriers palette has
+  tech <- energypal_table("processes")
+  expect_true(all(stats::na.omit(tech$carrier) %in% energypal_table("carriers")$name))
+  expect_identical(tech$carrier[tech$name == "CoalFired"], "FossilCoal")
+  expect_true("OilFired" %in% energypal_table("processes")$name)
 })
 
 test_that("the default is the main level only", {
   pal <- energypal("carriers")
-  expect_length(pal, 17)
+  expect_length(pal, 16)
   expect_true("FossilCoal" %in% names(pal))     # a carrier
+  expect_true("Ocean" %in% names(pal))          # wave, tidal and ocean thermal
   expect_false("FossilFuels" %in% names(pal))   # a group, above it
   expect_false("Anthracite" %in% names(pal))    # a subtype, below it
 })
@@ -108,7 +113,7 @@ test_that("a flat palette can extend the hierarchy and inherit labels", {
   row <- tab[tab$name == "FossilCoal", ]
   expect_equal(nrow(row), 1)
   expect_identical(row$color, "#FF0000")
-  expect_identical(row$label_long, "Coal")     # inherited
+  expect_identical(row$label_long, "Coal and Coal Products")     # inherited
   expect_true(grepl("coal", row$aliases))      # inherited
 })
 
@@ -156,4 +161,17 @@ test_that("the editing cycle works: save, hand-edit, reload", {
   expect_identical(tab$color[tab$name == "Gas"], "#4682B4")
   expect_identical(tab$label_long[tab$name == "Gas"], "Natural Gas")
   expect_identical(energypal(file = f, label_style = "long")[["Natural Gas"]], "#4682B4")
+})
+
+test_that("the palette option names the table when no palette is given", {
+  old <- options(energypal.palette = "owid")
+  on.exit(options(old), add = TRUE)
+  expect_identical(unique(energypal_table()$palette), "owid")
+  expect_identical(energypal_table(), energypal_table("owid"))
+})
+
+test_that("a specification is returned visibly, cached or not", {
+  .cache_clear()
+  expect_visible(energypal_spec("carriers"))
+  expect_visible(energypal_spec("carriers"))
 })

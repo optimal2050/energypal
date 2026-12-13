@@ -1,0 +1,16 @@
+# Two entries whose names differ only in case, and a branch four levels deep.
+meta:
+  name: cased
+  title: Names that differ in case
+  license: Test fixture.
+colors:
+  Water:
+    _color: "#1F4BA8"
+    Hydro:
+      _color: "#0080FF"
+      _aliases: [hydropower]
+      hydro:
+        _color: "#87BAFF"
+        _long: Reservoir Hydro
+        subtypes:
+          Seasonal: "#A9CCFF"

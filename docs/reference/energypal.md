@@ -46,9 +46,10 @@ energypal(
   How to sequence the colours. `NULL` or `"spec"` keeps file order;
   otherwise the name of an ordering declared in the palette
   (`"carbon_intensity"`, `"dispatchability"`, `"merit_order"`,
-  `"renewability"`), the name of a numeric property (sorted descending),
-  one of the computed orderings `"alpha"`, `"hue"`, `"lightness"`,
-  `"chroma"`, or an explicit character vector of entry names. See
+  `"renewability"`, `"firmness"`), the name of a numeric property
+  (sorted descending), one of the computed orderings `"alpha"`, `"hue"`,
+  `"lightness"`, `"chroma"`, or an explicit character vector of entry
+  names. See
   [`energypal_orders()`](https://optimal2050.github.io/energypal/reference/energypal_orders.md).
 
   **Presentation only.** Orderings, and the numeric properties behind
@@ -66,7 +67,7 @@ energypal(
 
 - include_carriers:
 
-  Logical; include carrier or technology entries — the main level of the
+  Logical; include carrier or technology entries, the main level of the
   palette (default `TRUE`).
 
 - include_subtypes:
@@ -95,13 +96,13 @@ A named character vector of hex colours.
 
 ## Details
 
-By default you get the palette's main level only — the carriers or
-technologies themselves, 17 of them for `"carriers"`. The aggregate
-groups above them (`FossilFuels`, `Renewable`) and the subtypes below
+By default the result holds the main level of the palette only: the
+carriers or processes, 16 of them for `"carriers"`. The aggregate groups
+above them (`FossilFuels`, `Renewable`) and the subtypes below
 (`Anthracite`, `Lignite`) are available through `include_groups` and
-`include_subtypes`, but are off by default because a plotting palette
-wants distinct colours, and adjacent subtypes are deliberately
-near-identical.
+`include_subtypes`. They are excluded by default because a plotting
+palette requires distinct colours, and adjacent subtypes are similar by
+design.
 
 Palettes are plain YAML files, so a project can supply its own via
 `file =` or
@@ -120,18 +121,16 @@ to map data labels to colours.
 ## Examples
 
 ``` r
-# The default carrier palette: 17 colours, one per carrier
+# The default carrier palette: 18 colours, one per carrier
 energypal()
-#>          FossilCoal           FossilOil           FossilGas           Bioenergy 
-#>           "#2C2C2C"           "#8B4513"           "#4682B4"           "#228B22" 
-#>               Hydro                Wind               Solar          Geothermal 
-#>           "#0080FF"           "#87CEEB"           "#FFA500"           "#CD853F" 
-#>     OtherRenewables             Nuclear         Electricity                Heat 
-#>           "#32CD32"           "#FFD700"           "#1F4BA8"           "#CC5500" 
-#>            Hydrogen HydrogenDerivatives      SyntheticFuels             Storage 
-#>           "#00B5E2"           "#008FB4"           "#B5651D"           "#9370DB" 
-#>               Other 
-#>           "#C0C0C0" 
+#>         FossilCoal          FossilOil          FossilGas          Bioenergy 
+#>          "#4A5560"          "#8B4513"          "#4682B4"          "#228B22" 
+#>              Hydro               Wind              Solar         Geothermal 
+#>          "#0080FF"          "#87CEEB"          "#FFD700"          "#A4243B" 
+#>              Ocean    OtherRenewables            Nuclear        Electricity 
+#>          "#006D8F"          "#32CD32"          "#FFA500"          "#1F4BA8" 
+#>               Heat           Hydrogen HydrogenBasedFuels              Other 
+#>          "#D62828"          "#00B5E2"          "#E0707F"          "#C0C0C0" 
 
 # A published report's colours, same identifiers
 energypal("ipcc")
@@ -144,33 +143,33 @@ energypal("ipcc")
 #> NonBiomassRenewables 
 #>            "#98FB98" 
 
-# Brewer-style: just the first few
+# the first five colours
 energypal("eia", n = 5)
 #> FossilCoal  FossilOil  FossilGas  Bioenergy      Hydro 
 #>  "#3C3C3C"  "#8B4513"  "#6495ED"  "#90EE90"  "#00CED1" 
 
 # Readable names for legends
 energypal("carriers", label_style = "long")
-#>                 Coal                  Oil          Natural Gas 
-#>            "#2C2C2C"            "#8B4513"            "#4682B4" 
-#>            Bioenergy  Hydroelectric Power                 Wind 
-#>            "#228B22"            "#0080FF"            "#87CEEB" 
-#>                Solar           Geothermal     Other Renewables 
-#>            "#FFA500"            "#CD853F"            "#32CD32" 
-#>              Nuclear          Electricity                 Heat 
-#>            "#FFD700"            "#1F4BA8"            "#CC5500" 
-#>             Hydrogen Hydrogen Derivatives      Synthetic Fuels 
-#>            "#00B5E2"            "#008FB4"            "#B5651D" 
-#>       Energy Storage                Other 
-#>            "#9370DB"            "#C0C0C0" 
+#> Coal and Coal Products   Oil and Oil Products            Natural Gas 
+#>              "#4A5560"              "#8B4513"              "#4682B4" 
+#>              Bioenergy                  Hydro                   Wind 
+#>              "#228B22"              "#0080FF"              "#87CEEB" 
+#>                  Solar             Geothermal           Ocean Energy 
+#>              "#FFD700"              "#A4243B"              "#006D8F" 
+#>       Other Renewables                Nuclear            Electricity 
+#>              "#32CD32"              "#FFA500"              "#1F4BA8" 
+#>                   Heat               Hydrogen   Hydrogen-based Fuels 
+#>              "#D62828"              "#00B5E2"              "#E0707F" 
+#>                  Other 
+#>              "#C0C0C0" 
 
 # The full hierarchy, groups and fuel subtypes included
 length(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE))
-#> [1] 93
+#> [1] 66
 
 # What is available
 energypal_info()$name
-#> [1] "carriers"         "eia"              "epa"              "ipcc"            
-#> [5] "owid"             "solaratlas_ghi"   "solaratlas_pvout" "technologies"    
-#> [9] "windatlas_speed" 
+#>  [1] "carriers"         "costs"            "eia"              "epa_generation"  
+#>  [5] "epa_ghg"          "ipcc"             "owid"             "processes"       
+#>  [9] "pypsa"            "solaratlas_ghi"   "solaratlas_pvout" "windatlas_speed" 
 ```

@@ -34,13 +34,13 @@ the colours were obtained, and, where that licence is a CC BY variant, the
 \code{meta$attribution} it requires. This is the standard every palette in the
 package must meet, and what a contributed palette is held to.
 
-It is \emph{not} applied to palettes you register yourself. Your own colours need
-no licence statement, and \code{\link[=energypal_register]{energypal_register()}} validates leniently so that
-a project palette is a two-line file rather than a paperwork exercise.
+It is not applied to registered palettes. Custom colours need no licence
+statement, and \code{\link[=energypal_register]{energypal_register()}} validates without the provenance
+requirement, so a project palette can be a file of two lines.
 }
 
 \examples{
-# your own colours: structure only
+# custom colours: structure only
 energypal_validate(energypal_create(c(Coal = "#2C2C2C")), strict = FALSE)
 
 # what a shipped palette must satisfy

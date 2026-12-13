@@ -11,13 +11,15 @@ energypal_show(
   label_style = c("default", "id", "short", "long"),
   include_groups = FALSE,
   include_subtypes = FALSE,
-  show_hex = TRUE
+  show_hex = TRUE,
+  layout = c("auto", "rows"),
+  ncol = NULL
 )
 }
 \arguments{
 \item{palette}{Palette name, or a character vector of names to compare.
 Defaults to the \code{energypal.palette} option, or \code{"carriers"}. Pass
-\code{energypal_info()$name} to see everything at once.}
+\code{energypal_info()$name} to draw every palette.}
 
 \item{n}{Number of colours to show from each palette. \code{NULL} shows all.}
 
@@ -32,21 +34,34 @@ by default, matching the plotting palette.}
 
 \item{show_hex}{Logical; show the hex code alongside the name in the
 single-palette view (default \code{TRUE}).}
+
+\item{layout}{\code{"auto"} (default) draws a vertical list for one palette and
+aligned rows for several. \code{"rows"} draws each discrete palette on rows of
+its own, labelled in its own words.}
+
+\item{ncol}{With \code{layout = "rows"}, the number of swatches in a row; a
+palette with more entries continues on further rows. \code{NULL} (default)
+takes as many as fit at a readable width.}
 }
 \value{
 Invisibly, the palette(s) drawn: a named colour vector for a single
 palette, or a named list of them.
 }
 \description{
-Draws a palette so you can look at it. Given several palette names it draws
-them as aligned rows instead, one row per palette and one column per entry,
-which is the quickest way to see how two published colour schemes differ.
+Draws the colours of a palette. Given several palette names, it draws them
+as aligned rows, one row per palette and one column per entry, which shows
+how published colour schemes differ. With \code{layout = "rows"}, each discrete
+palette is drawn on rows of its own instead: a swatch per entry, with the
+label the palette gives it underneath.
 }
 \examples{
 energypal_show("carriers")
 
 # Compare published schemes
 energypal_show(c("carriers", "eia", "ipcc", "owid"))
+
+# Published schemes one by one, each in its own words
+energypal_show(c("eia", "ipcc", "owid"), layout = "rows")
 
 # Everything the package ships
 energypal_show(energypal_info()$name)

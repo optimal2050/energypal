@@ -1,0 +1,152 @@
+# Cost components palette
+#
+# Components of system and technology costs, as reported by energy system
+# models and in levelised cost breakdowns: capital, operating, policy and
+# trade costs.
+#
+# Colours keep the components of one plant's cost in one family (investment,
+# fixed and variable O&M in blues of decreasing depth) and give fuel, carbon,
+# policy, trade and penalty terms hues of their own.
+
+meta:
+  name: costs
+  title: Cost components
+  source: energypal
+  license: >
+    Colours are energypal's own. They are not reproduced from any published
+    figure. The components follow the usual breakdown of levelised and total
+    system costs.
+  version: "0.1.0"
+
+# ---------------------------------------------------------------------------
+# Orderings
+#
+# For arranging visuals only. Not a model input.
+# ---------------------------------------------------------------------------
+orders:
+  cost_structure:
+    _note: >
+      Presentation only. Orders chart series and legends from capital through
+      operating, policy and trade costs to penalties; NOT a model input.
+    _order: [Investment, Decommissioning, Salvage, Network, FixedOM, VariableOM,
+             Fuel, Carbon, Taxes, Subsidies, Imports, Exports, Penalty, Other]
+
+colors:
+  Capital:
+    _color: "#1F4E79"
+    _short: Capital
+    _long: Capital Costs
+    _aliases: [capital costs]
+    Investment:
+      _color: "#1F4E79"
+      _short: Investment
+      _long: Investment
+      _aliases: [capex, capital, capital cost, investment cost]
+      Overnight:
+        _color: "#173D60"
+        _short: Overnight
+        _long: Overnight Investment
+        _aliases: [overnight cost, overnight capital cost]
+      Annualised:
+        _color: "#2E6399"
+        _short: Annualised
+        _long: Annualised Investment
+        _aliases: [annualized, annualised investment, annualized investment, annuity,
+                   equivalent annual cost]
+      InterestDuringConstruction:
+        _color: "#4A7DB3"
+        _short: IDC
+        _long: Interest During Construction
+        _aliases: [interest during construction]
+    Decommissioning:
+      _color: "#6F5A8A"
+      _short: Decommissioning
+      _long: Decommissioning
+      _aliases: [decommissioning cost, retirement cost, dismantling]
+    Salvage:
+      _color: "#8FA8C8"
+      _short: Salvage
+      _long: Salvage Value
+      _aliases: [salvage value, residual value, terminal value]
+  Network:
+    _color: "#00897B"
+    _short: Network
+    _long: Network
+    Network:
+      _color: "#00897B"
+      _short: Network
+      _long: Network Costs
+      _aliases: [transmission, grid, distribution, network cost, interconnection]
+  Operating:
+    _color: "#5B9BD5"
+    _short: Operating
+    _long: Operating Costs
+    _aliases: [opex, operating cost, operating costs, o&m]
+    FixedOM:
+      _color: "#5B9BD5"
+      _short: Fixed O&M
+      _long: Fixed Operation and Maintenance
+      _aliases: [fixed, fixed o&m, fixed cost, fixed costs]
+    VariableOM:
+      _color: "#A9CCEB"
+      _short: Variable O&M
+      _long: Variable Operation and Maintenance
+      _aliases: [variable, variable o&m, variable cost, variable costs]
+    Fuel:
+      _color: "#C55A11"
+      _short: Fuel
+      _long: Fuel
+      _aliases: [fuel cost, fuel costs, supply, supply cost, commodity cost]
+  Policy:
+    _color: "#7030A0"
+    _short: Policy
+    _long: Policy Costs
+    Carbon:
+      _color: "#3A3A3A"
+      _short: Carbon
+      _long: Carbon Price
+      _aliases: [co2, co2 cost, carbon cost, carbon price, carbon tax, emissions,
+                 emission cost, emissions cost, ets]
+    Taxes:
+      _color: "#7030A0"
+      _short: Taxes
+      _long: Taxes
+      _aliases: [tax, levy, levies]
+    Subsidies:
+      _color: "#70AD47"
+      _short: Subsidies
+      _long: Subsidies
+      _aliases: [subsidy, support, incentive, incentives]
+  Trade:
+    _color: "#BF9000"
+    _short: Trade
+    _long: Trade
+    Imports:
+      _color: "#BF9000"
+      _short: Imports
+      _long: Imports
+      _aliases: [import, import cost, imports cost]
+    Exports:
+      _color: "#F2CC5C"
+      _short: Exports
+      _long: Exports
+      _aliases: [export, export revenue, exports revenue]
+  Penalty:
+    _color: "#D7191C"
+    _short: Penalty
+    _long: Penalty
+    Penalty:
+      _color: "#D7191C"
+      _short: Penalty
+      _long: Penalty Costs
+      _aliases: [unserved energy, lost load, voll, value of lost load, load shedding,
+                 penalty cost]
+  Other:
+    _color: "#808080"
+    _short: Other
+    _long: Other
+    Other:
+      _color: "#A6A6A6"
+      _short: Other
+      _long: Other Costs
+      _aliases: [other, misc, miscellaneous, unspecified]

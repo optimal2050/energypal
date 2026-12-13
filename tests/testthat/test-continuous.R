@@ -116,6 +116,22 @@ test_that("meta$type is validated", {
   expect_error(.palette_type(bad), "discrete.*continuous")
 })
 
+test_that("validation covers the stops and breaks of a continuous palette", {
+  pal <- function(colors, breaks = NULL) {
+    list(meta = list(name = "x"), colors = as.list(colors), breaks = breaks)
+  }
+  v <- function(...) energypal_validate(pal(...), strict = FALSE)
+  three <- c("#000000", "#FF0000", "#FFFFFF")
+
+  expect_silent(v(three))                       # breaks are optional
+  expect_silent(v(three, list(1, 2)))
+  expect_error(v(c("#000000", "red", "#FFF")), "stop 2 = 'red', stop 3 = '#FFF'")
+  expect_error(v(three, list(2, 1)), "strictly increasing")
+  expect_error(v(three, list(1, 1)), "strictly increasing")
+  expect_error(v(three, list(1, 2, 3)), "3 breaks for 3 colour stops")
+  expect_error(v(three, list("a", "b")), "must be numeric")
+})
+
 test_that("an unnamed colors block implies continuous without declaring it", {
   f <- tempfile(fileext = ".yml")
   writeLines(c("meta:", "  name: implied", "colors:",

@@ -4,10 +4,29 @@
   solar, solar-hsat, CCGT, ...) reproduced from the workflow's plotting
   configuration, with a `dispatch` stacking order; extends the `carriers`
   taxonomy.
-* New `combined_shades` palette: one tree holding every entry of the discrete
-  palettes, with fuels and technologies nested beneath their carrier and the
-  demand sectors as a group. Children are shades of their parent.
-  `energypal_info()` lists it after the other palettes.
+* The `technologies` palette is renamed `processes`. It holds power
+  generation, transformation and transmission, and the sectors of final
+  demand with their branches. Each process names its carrier (`carrier`
+  column) and has its colour.
+* `carriers`: a resource is one entry, and plant and reactor types are in
+  `processes` only. Storage and trade are no longer carriers. Hydrogen
+  derivatives and synthetic fuels are one carrier.
+* `carriers`: new hydrogen type, black hydrogen (from coal).
+* `processes`: hydrogen production has six routes, from renewable
+  electrolysis to coal gasification, each in the colour of the hydrogen type
+  it yields in `carriers`.
+* `processes`: hydro types are run-of-river and reservoir. Pumped storage is
+  a storage type; pumped, battery and hydrogen storage have colours of their
+  own.
+* A palette names its own levels (`meta.levels`): category, carrier, type
+  for `carriers` (it was group, carrier, fuel); sector, process, variant
+  for `processes`. `energypal_scale()` uses them.
+* A subtype can carry `_short`, `_long` and `_aliases` beside its colour.
+* Colours changed in `carriers` and `processes`: coal is slate, solar
+  yellow, nuclear orange, heat red, geothermal crimson; industry is brick
+  red. Hydro is labelled "Hydro".
+* An entry without a label is shown with its identifier in words
+  (`SolidBiomass` reads "Solid Biomass").
 * New `costs` palette for cost components (investment, fixed and variable
   O&M, fuel, carbon, taxes, subsidies, trade, network, penalty), with a
   `cost_structure` ordering.
@@ -18,10 +37,16 @@
 * New `backup_palette` argument in `energypal_match()`, `energypal_colors()`
   and the discrete scales: labels the palette leaves without a colour are
   matched against the backup palettes in turn.
-* New `energypal_show_nested()` draws the hierarchy of one or more discrete
-  palettes from their nested scale: a column per frame, a row per fuel, with
-  groups and carriers spanning their fuels. An ordering applies within each
-  level.
+* New `energypal_show_nested()` draws the tree of one or more discrete
+  palettes: a column per level, a row per leaf. `ncol` cuts it between
+  groups, and `link` adds the linked entries of another palette. An ordering
+  applies within each level.
+* `energypal_show()` gains `layout = "rows"`: each discrete palette on rows
+  of its own, a swatch per entry with the palette's own label underneath;
+  `ncol` sets the swatches in a row.
+* The overview vignette is now `vignette("energypal")`, the site's Get started
+  page.
+* `processes`: the Electric Power group has the colour of electricity.
 * New `energypal_sort()` returns data labels as a factor in the order of a
   palette ordering, which sets the stack order of a chart as well as the
   legend. The `order` argument of the scales arranges the legend only.
