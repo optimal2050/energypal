@@ -37,11 +37,10 @@ whether the colour is near-black coal or bright yellow nuclear. The base
 colour is always among the results when \code{n} is odd.
 
 Hue is held fixed, which is what keeps the shades reading as one carrier.
-Colours already close to the edge of the sRGB gamut are the exception: making
-them lighter pushes them outside it, and the clip back into sRGB rotates the
-hue slightly. Across the built-in palettes the typical rotation is under two
-degrees, with pale saturated blues the worst at around thirty. Proper gamut
-mapping is planned but not implemented.
+A shade that would fall outside the sRGB gamut, as a lighter shade of a
+saturated colour does, has its chroma lowered until it fits, at the same
+lightness and hue, rather than each channel clipped, which would rotate the
+hue.
 }
 \examples{
 # bright and dark colours both yield distinct shades

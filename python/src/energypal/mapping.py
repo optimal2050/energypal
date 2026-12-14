@@ -19,6 +19,7 @@ from typing import Any
 import pyarrow as pa
 
 from ._utils import _match_arg, _stop, _unique, _warn
+from .adjust import _apply_adjust, _resolve_adjust
 from .gradient import _apply_gradient
 from .table import NamedColors, energypal_table
 
@@ -266,11 +267,15 @@ def energypal_colors(sources: Sequence[str | None] | str, palette: str | None = 
                      max_distance: float = 0.4, warn: bool = True,
                      gradient: bool = False, spread: float = 0.10,
                      along: str = "lightness",
-                     backup_palette: str | Sequence[str] | None = None) -> NamedColors:
+                     backup_palette: str | Sequence[str] | None = None,
+                     adjust: dict[str, float] | None = None) -> NamedColors:
     """A colour for each label, named by the label; unmatched labels get
     `unmapped_color`. With `gradient`, labels sharing an entry are spread
-    into shades of its colour."""
+    into shades of its colour. `adjust` ({"chroma": .., "lightness": ..}) is
+    applied to the resolved colours by `energypal_adjust()`; None uses
+    `options["energypal.adjust"]`, and {} turns it off."""
     along = _match_arg(along, ("lightness", "chroma"), "along")
+    adj = _resolve_adjust(adjust)
     sources = [sources] if isinstance(sources, str) else [
         None if s is None else str(s) for s in sources]
     m = energypal_match(sources, palette=palette, file=file, method=method,
@@ -283,6 +288,9 @@ def energypal_colors(sources: Sequence[str | None] | str, palette: str | None = 
     matched = [by[s]["matched"] for s in sources]
     if gradient:
         col = _apply_gradient(col, matched, spread, along)
+    hit = [k for k, m in enumerate(matched) if m is not None]
+    for k, c in zip(hit, _apply_adjust([col[k] for k in hit], adj), strict=True):
+        col[k] = c
     return NamedColors(col, sources)
 
 

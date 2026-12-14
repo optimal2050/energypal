@@ -17,7 +17,8 @@ energypal_colors(
   gradient = FALSE,
   spread = 0.1,
   along = c("lightness", "chroma"),
-  backup_palette = NULL
+  backup_palette = NULL,
+  adjust = NULL
 )
 
 energypal_colours(
@@ -32,7 +33,8 @@ energypal_colours(
   gradient = FALSE,
   spread = 0.1,
   along = c("lightness", "chroma"),
-  backup_palette = NULL
+  backup_palette = NULL,
+  adjust = NULL
 )
 }
 \arguments{
@@ -76,6 +78,12 @@ turn, and the first colour found is used. The exact, canonical and alias
 stages run across \code{palette} and every backup before the fuzzy and
 contains stages, so an alias in a backup wins over a near spelling in
 \code{palette}.}
+
+\item{adjust}{Optional list with \code{chroma} and/or \code{lightness}, passed to
+\code{\link[=energypal_adjust]{energypal_adjust()}} for the resolved colours, after any gradient.
+\code{unmapped_color} is left as given. \code{NULL} (default) uses the
+\code{energypal.adjust} option, so \code{options(energypal.adjust = list(chroma = 1.25))} applies one adjustment to every chart of a session; \code{list()} turns
+it off for one call. The palette files are not changed.}
 }
 \value{
 A character vector of colours, the same length and order as
@@ -104,8 +112,12 @@ energypal_colors(c("Coal", "Flux Capacitor"))
 # wind and solar from the default palette, where the first publishes none
 energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
                  backup_palette = "carriers")
+
+# more vivid colours, the palette itself unchanged
+energypal_colors(c("Coal", "Natural Gas", "Wind"), adjust = list(chroma = 1.25))
 }
 \seealso{
 \code{\link[=energypal_match]{energypal_match()}} to see how each label was resolved,
-\code{\link[=energypal_gradient]{energypal_gradient()}} for the shading itself, \code{\link[=energypal]{energypal()}} for the palette.
+\code{\link[=energypal_gradient]{energypal_gradient()}} for the shading itself, \code{\link[=energypal_adjust]{energypal_adjust()}} for
+chroma and lightness, \code{\link[=energypal]{energypal()}} for the palette.
 }

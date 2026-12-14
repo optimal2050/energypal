@@ -31,6 +31,9 @@
 #' @param layout `"auto"` (default) draws a vertical list for one palette and
 #'   aligned rows for several. `"rows"` draws each discrete palette on rows of
 #'   its own, labelled in its own words.
+#' @param adjust Optional list with `chroma` and/or `lightness`, applied to the
+#'   colours drawn by [energypal_adjust()]. `NULL` (default) uses the
+#'   `energypal.adjust` option; `list()` shows the palette as published.
 #' @param ncol With `layout = "rows"`, the number of swatches in a row; a
 #'   palette with more entries continues on further rows. `NULL` (default)
 #'   takes as many as fit at a readable width.
@@ -59,9 +62,11 @@ energypal_show <- function(palette = NULL,
                            include_subtypes = FALSE,
                            show_hex = TRUE,
                            layout = c("auto", "rows"),
-                           ncol = NULL) {
+                           ncol = NULL,
+                           adjust = NULL) {
   label_style <- match.arg(label_style)
   layout <- match.arg(layout)
+  adjust <- .resolve_adjust(adjust)
   if (is.null(palette) && is.null(file)) palette <- getOption("energypal.palette", "carriers")
 
   if (layout == "rows") {
@@ -77,7 +82,7 @@ energypal_show <- function(palette = NULL,
       }
       energypal(palette = if (is.null(file)) palette[i], n = n, file = file,
                 label_style = label_style, include_groups = include_groups,
-                include_subtypes = include_subtypes)
+                include_subtypes = include_subtypes, adjust = adjust)
     })
     names(pals) <- shown
     .show_rows(pals, ncol = ncol)
@@ -88,13 +93,14 @@ energypal_show <- function(palette = NULL,
     spec <- energypal_spec(palette = palette, file = file)
     nm <- if (!is.null(file)) basename(file) else palette
     if (.palette_type(spec) == "continuous") {
-      pal <- energypal(palette = palette, n = n, file = file)
+      pal <- energypal(palette = palette, n = n, file = file, adjust = adjust)
       .show_ramp(pal, title = nm, breaks = as.numeric(unlist(spec$breaks)),
                  unit = .chr1(spec$meta$unit))
       return(invisible(pal))
     }
     pal <- energypal(palette = palette, n = n, file = file, label_style = label_style,
-                     include_groups = include_groups, include_subtypes = include_subtypes)
+                     include_groups = include_groups, include_subtypes = include_subtypes,
+                     adjust = adjust)
     .show_one(pal, title = nm, show_hex = show_hex)
     return(invisible(pal))
   }
@@ -104,7 +110,8 @@ energypal_show <- function(palette = NULL,
 
   pals <- lapply(palette, function(p) {
     energypal(palette = p, n = n, label_style = "id",
-              include_groups = include_groups, include_subtypes = include_subtypes)
+              include_groups = include_groups, include_subtypes = include_subtypes,
+              adjust = adjust)
   })
   names(pals) <- palette
 
@@ -163,6 +170,9 @@ energypal_show <- function(palette = NULL,
 #'   more than one, the chart is cut between groups into columns of about
 #'   equal height, drawn side by side: a layout for a wide page. A group is
 #'   never split, so a palette with few groups gives fewer columns.
+#' @param adjust Optional list with `chroma` and/or `lightness`, applied to the
+#'   colours drawn by [energypal_adjust()]. `NULL` (default) uses the
+#'   `energypal.adjust` option; `list()` shows the palette as published.
 #'
 #' @return Invisibly, a named list with one data frame per palette: the cells
 #'   drawn, with columns `frame`, `name`, `label`, `color`, `from` and `to`
@@ -176,8 +186,9 @@ energypal_show <- function(palette = NULL,
 #' @export
 energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
                                   label_style = c("default", "id", "short", "long"),
-                                  ncol = 1, link = NULL) {
+                                  ncol = 1, link = NULL, adjust = NULL) {
   label_style <- match.arg(label_style)
+  adjust <- .resolve_adjust(adjust)
   ncol <- as.integer(ncol)
   if (length(ncol) != 1L || is.na(ncol) || ncol < 1L) {
     stop("`ncol` must be a positive whole number", call. = FALSE)
@@ -186,6 +197,10 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
   cells <- lapply(palette, .nested_cells, order = order, direction = direction,
                   label_style = label_style, link = link)
   names(cells) <- palette
+  cells <- lapply(cells, function(x) {
+    x$color <- .apply_adjust(x$color, adjust)
+    x
+  })
   .draw_nested(cells, ncol = ncol)
   invisible(cells)
 }

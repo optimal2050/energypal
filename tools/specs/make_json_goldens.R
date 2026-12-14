@@ -168,6 +168,14 @@ call("palette", "energypal", "windatlas", direction = -1)
 call("palette", "energypal", "solaratlas", n = 10, direction = -1)
 call("palette", "energypal", file = fx("cont"), n = 9)
 call("palette", "energypal", file = fx("flat"), label_style = "short")
+call("palette", "energypal", "carriers", include_groups = TRUE, include_subtypes = TRUE,
+     adjust = list(chroma = 1.25))
+call("palette", "energypal", "processes", label_style = "long",
+     adjust = list(chroma = 0.8, lightness = 0.05))
+call("palette", "energypal", "windatlas", adjust = list(chroma = 1.25))
+call("palette", "energypal", "solaratlas_pvout", n = 9, direction = -1,
+     adjust = list(lightness = -0.05))
+call("palette", "energypal", "carriers", adjust = list(chroma = "a lot"))
 set.seed(7)
 hexes <- sprintf("#%02X%02X%02X", sample(0:255, 60, TRUE), sample(0:255, 60, TRUE),
                  sample(0:255, 60, TRUE))
@@ -222,6 +230,12 @@ call("match", "energypal_match", bk, "pypsa", backup_palette = "carriers",
      include_full_palette = TRUE)
 call("match", "energypal_colors", c("Wind", "Wind 2", "Coal", "Flux"), "ipcc",
      backup_palette = "carriers", gradient = TRUE)
+call("match", "energypal_colors", labels, "carriers", warn = FALSE,
+     adjust = list(chroma = 1.25))
+call("match", "energypal_colors", c("COAL1", "COAL2", "Gas", "Flux"), "carriers",
+     gradient = TRUE, warn = FALSE, adjust = list(chroma = 1.4, lightness = -0.05))
+call("match", "energypal_colors", c("Coal", "Wind"), adjust = list())
+call("match", "energypal_colors", c("Coal", "Wind"), adjust = list(hue = 10))
 # precise stages of the backups before loose stages of the palette
 bal <- c("Coal", "Trade", "Crude", "Imports", "Battery", "Storage", "Flux")
 call("match", "energypal_match", bal, "carriers", backup_palette = "processes")
@@ -272,6 +286,24 @@ call("gradient", "energypal_gradient", "#FFA500", n = 40, spread = 0.02,
 call("gradient", "energypal_gradient", c("#FFA500", "#000000"))
 call("gradient", "energypal_gradient", "#FFA500", n = 0)
 call("gradient", "energypal_gradient", "#FFA500", along = "hue")
+
+# chroma and lightness adjustment
+pal_cols <- unique(c(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE),
+                     energypal("processes", include_groups = TRUE, include_subtypes = TRUE)))
+for (f in c(0, 0.7, 1.25, 1.5, 3)) {
+  call("gradient", "energypal_adjust", unname(pal_cols), chroma = f)
+}
+for (l in c(-0.1, 0.05)) {
+  call("gradient", "energypal_adjust", unname(pal_cols), lightness = l)
+  call("gradient", "energypal_adjust", unname(pal_cols), chroma = 1.25, lightness = l)
+}
+call("gradient", "energypal_adjust", c(grads, hexes), chroma = 1.25)
+call("gradient", "energypal_adjust", c(gas = "#4682B480", none = NA, wind = "skyblue"),
+     chroma = 1.25)
+call("gradient", "energypal_adjust", c("steelblue", NA, "#4682B4FF"))
+call("gradient", "energypal_adjust", "#FFFFFF", lightness = 0.1)
+call("gradient", "energypal_adjust", "#4682B4", chroma = -1)
+call("gradient", "energypal_adjust", "#4682B4", lightness = 2)
 
 for (topic in names(cases)) {
   jsonlite::write_json(

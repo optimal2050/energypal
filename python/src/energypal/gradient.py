@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from ._colour import from_oklab, seq_len_out, to_oklab
+from ._colour import fit_gamut, from_oklab, seq_len_out, to_oklab
 from ._utils import _match_arg, _stop
 
 # Usable OKLAB lightness range; outside it 8-bit rounding folds shades together.
@@ -33,12 +33,13 @@ def _fit_window(centre: float, width: float, lo: float, hi: float) -> tuple:
 def _shift_lightness(lab: tuple, n: int, spread: float) -> list[str]:
     width = max(2 * spread, (n - 1) * _L_STEP)
     w = _fit_window(lab[0], width, _L_LO, _L_HI)
-    return [from_oklab((lv, lab[1], lab[2])) for lv in seq_len_out(w[0], w[1], n)]
+    return [from_oklab(fit_gamut((lv, lab[1], lab[2])))
+            for lv in seq_len_out(w[0], w[1], n)]
 
 
 def _shift_chroma(lab: tuple, n: int, spread: float) -> list[str]:
     # scale a and b together: saturation changes, hue stays
-    return [from_oklab((lab[0], lab[1] * f, lab[2] * f))
+    return [from_oklab(fit_gamut((lab[0], lab[1] * f, lab[2] * f)))
             for f in seq_len_out(max(0.15, 1 - spread * 4), 1 + spread * 4, n)]
 
 

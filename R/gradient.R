@@ -37,7 +37,7 @@
   vapply(seq(w[1], w[2], length.out = n), function(l) {
     m <- lab
     m[, 1] <- l
-    farver::encode_colour(m, from = "oklab")
+    farver::encode_colour(.fit_gamut(m), from = "oklab")
   }, character(1))
 }
 
@@ -47,7 +47,7 @@
   vapply(factors, function(f) {
     m <- lab
     m[, 2:3] <- m[, 2:3] * f
-    farver::encode_colour(m, from = "oklab")
+    farver::encode_colour(.fit_gamut(m), from = "oklab")
   }, character(1))
 }
 
@@ -62,11 +62,10 @@
 #' colour is always among the results when `n` is odd.
 #'
 #' Hue is held fixed, which is what keeps the shades reading as one carrier.
-#' Colours already close to the edge of the sRGB gamut are the exception: making
-#' them lighter pushes them outside it, and the clip back into sRGB rotates the
-#' hue slightly. Across the built-in palettes the typical rotation is under two
-#' degrees, with pale saturated blues the worst at around thirty. Proper gamut
-#' mapping is planned but not implemented.
+#' A shade that would fall outside the sRGB gamut, as a lighter shade of a
+#' saturated colour does, has its chroma lowered until it fits, at the same
+#' lightness and hue, rather than each channel clipped, which would rotate the
+#' hue.
 #'
 #' @param color A single colour, as hex or any name [grDevices::col2rgb()] accepts.
 #' @param n Number of shades to return (default `3`).

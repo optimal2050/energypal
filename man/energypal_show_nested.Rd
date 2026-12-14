@@ -10,7 +10,8 @@ energypal_show_nested(
   direction = 1,
   label_style = c("default", "id", "short", "long"),
   ncol = 1,
-  link = NULL
+  link = NULL,
+  adjust = NULL
 )
 }
 \arguments{
@@ -32,6 +33,10 @@ never split, so a palette with few groups gives fewer columns.}
 
 \item{link}{Name of a palette whose linked entries are drawn in a last
 column, or \code{NULL} (default) for none.}
+
+\item{adjust}{Optional list with \code{chroma} and/or \code{lightness}, applied to the
+colours drawn by \code{\link[=energypal_adjust]{energypal_adjust()}}. \code{NULL} (default) uses the
+\code{energypal.adjust} option; \code{list()} shows the palette as published.}
 }
 \value{
 Invisibly, a named list with one data frame per palette: the cells

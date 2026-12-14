@@ -15,7 +15,8 @@ energypal(
   include_subtypes = FALSE,
   label_style = c("id", "short", "long", "default"),
   drop_na_colors = TRUE,
-  unique_names = TRUE
+  unique_names = TRUE,
+  adjust = NULL
 )
 }
 \arguments{
@@ -58,6 +59,11 @@ identifier, the default), \code{"short"}, \code{"long"}, or \code{"default"}
 
 \item{unique_names}{Logical; make the returned names unique by appending a
 numeric suffix to duplicates (default \code{TRUE}).}
+
+\item{adjust}{Optional list with \code{chroma} and/or \code{lightness}, applied to the
+returned colours by \code{\link[=energypal_adjust]{energypal_adjust()}}. \code{NULL} (default) uses the
+\code{energypal.adjust} option; \code{list()} turns it off. The palette file and
+\code{\link[=energypal_table]{energypal_table()}} keep the original colours.}
 }
 \value{
 A named character vector of hex colours.
@@ -93,6 +99,9 @@ energypal("carriers", label_style = "long")
 
 # The full hierarchy, groups and fuel subtypes included
 length(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE))
+
+# More vivid, the palette itself unchanged
+energypal("carriers", n = 4, adjust = list(chroma = 1.25))
 
 # What is available
 energypal_info()$name

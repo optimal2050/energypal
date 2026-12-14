@@ -52,11 +52,13 @@ reference:
     contents:
       - scale_energy
 
-  - title: Shades
+  - title: Shades and adjustment
     desc: >
-      Distinguishing several series that resolve to the same carrier.
+      Distinguishing several series that resolve to the same carrier, and
+      making the resolved colours more vivid or muted.
     contents:
       - energypal_gradient
+      - energypal_adjust
 
   - title: Your own palettes
     desc: >

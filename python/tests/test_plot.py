@@ -126,3 +126,28 @@ def test_palettes_can_be_drawn_on_rows_of_their_own():
         ep.energypal_show("eia", layout="rows", ncol=0)
     with pytest.raises(ep.EnergypalError):
         ep.energypal_show("eia", layout="columns")
+
+
+def test_cmap_binned_and_show_take_adjust():
+    adj = {"chroma": 1.25}
+    stops = list(ep.energypal("windatlas", adjust=adj))
+    cmap = ep.energypal_cmap("windatlas", adjust=adj)
+    assert to_hex(cmap(0.0)).upper() == stops[0]
+    cmap, norm = ep.energypal_binned("windatlas", adjust=adj)
+    brk = [float(b) for b in ep.energypal_spec("windatlas")["breaks"]]
+    assert _hex(cmap, norm, brk[0] - 1) == stops[0]
+    old = ep.options["energypal.adjust"]
+    try:
+        ep.options["energypal.adjust"] = adj
+        cmap, norm = ep.energypal_binned("windatlas")
+        assert _hex(cmap, norm, brk[0] - 1) == stops[0]
+        fig = ep.energypal_show_nested("carriers")
+        plain = ep.energypal_show_nested("carriers", adjust={})
+        got = [c["color"] for c in fig.energypal_cells["carriers"]]
+        want = ep.energypal_adjust([c["color"] for c in
+                                    plain.energypal_cells["carriers"]], chroma=1.25)
+        assert got == want
+    finally:
+        ep.options["energypal.adjust"] = old
+    fig = ep.energypal_show("carriers", adjust=adj)
+    fig.canvas.draw()

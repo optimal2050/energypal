@@ -133,6 +133,11 @@
 #'   in turn for labels that `palette` leaves without a colour. See
 #'   [energypal_match()]. With `order`, their labels follow those of
 #'   `palette`, in the backup's ordering of the same name.
+#' @param adjust Optional list with `chroma` and/or `lightness`, applied to
+#'   the scale's colours by [energypal_adjust()]: the resolved colours of the
+#'   discrete scales, the stops of the `_c()` and `_b()` variants. `NULL`
+#'   (default) uses the `energypal.adjust` option, read when the scale is made;
+#'   `list()` turns it off. See [energypal_colors()].
 #' @param breaks For `_b()`, the bin boundaries. `NULL` (default) uses the
 #'   palette's declared breaks.
 #' @param guide,na.value,... Passed to the underlying ggplot2 scale.
@@ -171,10 +176,11 @@ scale_fill_energy <- function(palette = NULL, file = NULL, order = NULL,
                               direction = 1, label_style = c("asis", "id", "short",
                                                              "long", "default"),
                               unmapped_color = "#999999", gradient = FALSE,
-                              backup_palette = NULL, guide = "legend", ...) {
+                              backup_palette = NULL, guide = "legend",
+                              adjust = NULL, ...) {
   label_style <- match.arg(label_style)
   .energy_discrete("fill", palette, file, order, direction, label_style,
-                   unmapped_color, gradient, backup_palette, guide, ...)
+                   unmapped_color, gradient, backup_palette, guide, adjust, ...)
 }
 
 #' @rdname scale_energy
@@ -183,10 +189,11 @@ scale_colour_energy <- function(palette = NULL, file = NULL, order = NULL,
                                 direction = 1, label_style = c("asis", "id", "short",
                                                                "long", "default"),
                                 unmapped_color = "#999999", gradient = FALSE,
-                                backup_palette = NULL, guide = "legend", ...) {
+                                backup_palette = NULL, guide = "legend",
+                                adjust = NULL, ...) {
   label_style <- match.arg(label_style)
   .energy_discrete("colour", palette, file, order, direction, label_style,
-                   unmapped_color, gradient, backup_palette, guide, ...)
+                   unmapped_color, gradient, backup_palette, guide, adjust, ...)
 }
 
 #' @rdname scale_energy
@@ -195,8 +202,10 @@ scale_color_energy <- scale_colour_energy
 
 .energy_discrete <- function(aesthetic, palette, file, order, direction,
                              label_style, unmapped_color, gradient, backup_palette,
-                             guide, ...) {
+                             guide, adjust, ...) {
   .check_palette_type(palette, file, "discrete", paste0("scale_", aesthetic, "_energy"))
+  # resolved when the scale is made, so a later change of option leaves it be
+  adjust <- .resolve_adjust(adjust)
 
   # `limits` is called by ggplot2 with the observed levels and runs before the
   # palette function, so it is where the levels are captured and reordered.
@@ -216,7 +225,7 @@ scale_color_energy <- scale_colour_energy
     unname(energypal_colors(lv, palette = palette, file = file,
                             unmapped_color = unmapped_color,
                             gradient = gradient, warn = FALSE,
-                            backup_palette = backup_palette))
+                            backup_palette = backup_palette, adjust = adjust))
   }
 
   labels_fn <- function(breaks) {
@@ -232,10 +241,11 @@ scale_color_energy <- scale_colour_energy
 #' @rdname scale_energy
 #' @export
 scale_fill_energy_c <- function(palette = "windatlas", file = NULL, direction = 1,
-                                na.value = "grey50", ...) {
+                                na.value = "grey50", adjust = NULL, ...) {
   .check_palette_type(palette, file, "continuous", "scale_fill_energy_c")
   ggplot2::scale_fill_gradientn(
-    colours = energypal(palette = palette, file = file, direction = direction),
+    colours = energypal(palette = palette, file = file, direction = direction,
+                        adjust = adjust),
     na.value = na.value, ...
   )
 }
@@ -243,10 +253,11 @@ scale_fill_energy_c <- function(palette = "windatlas", file = NULL, direction = 
 #' @rdname scale_energy
 #' @export
 scale_colour_energy_c <- function(palette = "windatlas", file = NULL, direction = 1,
-                                  na.value = "grey50", ...) {
+                                  na.value = "grey50", adjust = NULL, ...) {
   .check_palette_type(palette, file, "continuous", "scale_colour_energy_c")
   ggplot2::scale_colour_gradientn(
-    colours = energypal(palette = palette, file = file, direction = direction),
+    colours = energypal(palette = palette, file = file, direction = direction,
+                        adjust = adjust),
     na.value = na.value, ...
   )
 }
@@ -258,17 +269,21 @@ scale_color_energy_c <- scale_colour_energy_c
 #' @rdname scale_energy
 #' @export
 scale_fill_energy_b <- function(palette = "windatlas", file = NULL, breaks = NULL,
-                                direction = 1, na.value = "grey50", ...) {
+                                direction = 1, na.value = "grey50", adjust = NULL,
+                                ...) {
   .check_palette_type(palette, file, "continuous", "scale_fill_energy_b")
-  .energy_binned("fill", palette, file, breaks, direction, na.value, list(...))
+  .energy_binned("fill", palette, file, breaks, direction, na.value, adjust,
+                 list(...))
 }
 
 #' @rdname scale_energy
 #' @export
 scale_colour_energy_b <- function(palette = "windatlas", file = NULL, breaks = NULL,
-                                  direction = 1, na.value = "grey50", ...) {
+                                  direction = 1, na.value = "grey50", adjust = NULL,
+                                  ...) {
   .check_palette_type(palette, file, "continuous", "scale_colour_energy_b")
-  .energy_binned("colour", palette, file, breaks, direction, na.value, list(...))
+  .energy_binned("colour", palette, file, breaks, direction, na.value, adjust,
+                 list(...))
 }
 
 #' @rdname scale_energy
@@ -299,9 +314,11 @@ scale_color_energy_b <- scale_colour_energy_b
 
 .identity_rescaler <- function(x, to = c(0, 1), from = range(x, na.rm = TRUE)) x
 
-.energy_binned <- function(aesthetic, palette, file, breaks, direction, na.value, dots) {
+.energy_binned <- function(aesthetic, palette, file, breaks, direction, na.value,
+                           adjust, dots) {
   breaks <- breaks %||% .palette_breaks(palette, file)
-  cols <- energypal(palette = palette, file = file, direction = direction)
+  cols <- energypal(palette = palette, file = file, direction = direction,
+                    adjust = adjust)
   args <- .thin_labels(breaks, dots)
   do.call(ggplot2::binned_scale, c(
     list(aesthetics = aesthetic,

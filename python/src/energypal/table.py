@@ -244,11 +244,18 @@ def energypal(palette: str | None = None, n: float | None = None,
               file: str | None = None, order: Any = None, direction: float = 1,
               include_groups: bool = False, include_carriers: bool = True,
               include_subtypes: bool = False, label_style: str = "id",
-              drop_na_colors: bool = True, unique_names: bool = True) -> NamedColors:
+              drop_na_colors: bool = True, unique_names: bool = True,
+              adjust: dict[str, float] | None = None) -> NamedColors:
     """The palette's colours, named; for a continuous palette the stops, or `n`
-    colours interpolated along them (unnamed)."""
+    colours interpolated along them (unnamed). `adjust` ({"chroma": ..,
+    "lightness": ..}) is applied to the returned colours by
+    `energypal_adjust()`; None uses `options["energypal.adjust"]`, {} turns
+    it off. `energypal_table()` keeps the original colours."""
     from ._utils import _match_arg
+    from .adjust import _apply_adjust, _resolve_adjust
     from .order import _resolve_order
+
+    adj = _resolve_adjust(adjust)
 
     label_style = _match_arg(label_style, ("id", "short", "long", "default"),
                              "label_style")
@@ -258,10 +265,10 @@ def energypal(palette: str | None = None, n: float | None = None,
         if _reverse(direction):
             stops = stops[::-1]
         if n is None:
-            return NamedColors(stops)
+            return NamedColors(_apply_adjust(stops, adj))
         if not _is_count(n):
             _stop("`n` must be a single positive number.")
-        return NamedColors(colour_ramp(stops, n))
+        return NamedColors(_apply_adjust(colour_ramp(stops, n), adj))
     tab = energypal_table(palette=palette, file=file, include_groups=True)
     types = tab["type"].to_pylist()
     keep = [(include_groups and t == "group") or (include_carriers and t == "carrier")
@@ -300,7 +307,7 @@ def energypal(palette: str | None = None, n: float | None = None,
 
             _stop("palette has %d colours; `n = %s` is too many." % (len(res), _num(n)))
         res = res[:int(n)]
-    return res
+    return NamedColors(_apply_adjust(list(res), adj), res.names)
 
 
 def _is_count(n: Any) -> bool:

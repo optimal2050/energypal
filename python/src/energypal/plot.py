@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ._colour import colour_ramp
+from .adjust import _apply_adjust, _resolve_adjust
 from ._utils import _chr1, _match_arg, _stop, options
 from .palettes import _palette_type, energypal_spec
 from .table import _flat, energypal, energypal_table
@@ -38,24 +39,29 @@ def _need_continuous(palette: str | None, file: str | None, fn: str) -> dict:
 
 
 def energypal_cmap(palette: str = "windatlas", file: str | None = None,
-                   direction: float = 1, n: int = 256) -> Any:
+                   direction: float = 1, n: int = 256,
+                   adjust: dict[str, float] | None = None) -> Any:
     """A continuous palette as a matplotlib `LinearSegmentedColormap` of `n`
     levels, its stops evenly spaced. Interpolation between stops is
-    matplotlib's (in RGB)."""
+    matplotlib's (in RGB). `adjust` is applied to the stops, as in
+    `energypal()`."""
     mpl = _mpl()
     spec = _need_continuous(palette, file, "energypal_cmap")
-    stops = list(energypal(palette=palette, file=file, direction=direction))
+    stops = list(energypal(palette=palette, file=file, direction=direction,
+                           adjust=adjust))
     name = _chr1((spec.get("meta") or {}).get("name")) or "energypal"
     return mpl.colors.LinearSegmentedColormap.from_list(name, stops, N=n)
 
 
 def energypal_binned(palette: str = "windatlas", file: str | None = None,
                      breaks: Sequence[float] | None = None,
-                     direction: float = 1) -> tuple[Any, Any]:
+                     direction: float = 1,
+                     adjust: dict[str, float] | None = None) -> tuple[Any, Any]:
     """A continuous palette as `(cmap, norm)` for binned drawing: one declared
     colour per declared bin, whatever range the data spans. `breaks` defaults
     to the palette's own; values below the first and above the last take the
-    first and last colour. Pass both to matplotlib: `cmap=cmap, norm=norm`."""
+    first and last colour. Pass both to matplotlib: `cmap=cmap, norm=norm`.
+    `adjust` is applied to the colours, as in `energypal()`."""
     mpl = _mpl()
     spec = _need_continuous(palette, file, "energypal_binned")
     brk = [float(b) for b in _flat(spec.get("breaks") if breaks is None else
@@ -66,7 +72,8 @@ def energypal_binned(palette: str = "windatlas", file: str | None = None,
         _stop("`breaks` must hold at least two values: matplotlib's BoundaryNorm "
               "needs one bounded bin.")
     brk = sorted(brk)
-    cols = list(energypal(palette=palette, file=file, direction=direction))
+    cols = list(energypal(palette=palette, file=file, direction=direction,
+                          adjust=adjust))
     # n breaks bound n + 1 bins; a palette with fewer colours repeats its last
     cols = [cols[min(i, len(cols) - 1)] for i in range(len(brk) + 1)]
     name = _chr1((spec.get("meta") or {}).get("name")) or "energypal"
@@ -79,12 +86,16 @@ def energypal_show(palette: str | Sequence[str] | None = None,
                    n: float | None = None, file: str | None = None,
                    label_style: str = "default", include_groups: bool = False,
                    include_subtypes: bool = False, show_hex: bool = True,
-                   layout: str = "auto", ncol: int | None = None) -> Any:
+                   layout: str = "auto", ncol: int | None = None,
+                   adjust: dict[str, float] | None = None) -> Any:
     """Draw a palette, or several as aligned rows (one row per palette, one
     column per entry). With `layout="rows"`, each discrete palette is drawn
     on rows of its own: a swatch per entry with the palette's own label
-    underneath, `ncol` swatches in a row. Returns the matplotlib `Figure`."""
+    underneath, `ncol` swatches in a row. `adjust` is applied to the colours
+    drawn, as in `energypal()`; {} shows the palette as published. Returns the
+    matplotlib `Figure`."""
     _mpl()
+    adjust = _resolve_adjust(adjust)
     label_style = _match_arg(label_style, ("default", "id", "short", "long"),
                              "label_style")
     layout = _match_arg(layout, ("auto", "rows"), "layout")
@@ -109,20 +120,21 @@ def energypal_show(palette: str | Sequence[str] | None = None,
                       % nm)
         pals = [energypal(palette=None if file is not None else p, n=n, file=file,
                           label_style=label_style, include_groups=include_groups,
-                          include_subtypes=include_subtypes) for p in shown]
+                          include_subtypes=include_subtypes, adjust=adjust)
+                for p in shown]
         return _show_rows(shown, pals, None if ncol is None else int(ncol))
 
     if file is not None or isinstance(palette, str):
         spec = energypal_spec(palette=palette, file=file)
         title = str(file).replace("\\", "/").rsplit("/", 1)[-1] if file else palette
         if _palette_type(spec) == "continuous":
-            pal = energypal(palette=palette, n=n, file=file)
+            pal = energypal(palette=palette, n=n, file=file, adjust=adjust)
             return _show_ramp(list(pal), title,
                               [float(b) for b in _flat(spec.get("breaks"))],
                               _chr1((spec.get("meta") or {}).get("unit")))
         pal = energypal(palette=palette, n=n, file=file, label_style=label_style,
                         include_groups=include_groups,
-                        include_subtypes=include_subtypes)
+                        include_subtypes=include_subtypes, adjust=adjust)
         return _show_one(pal, title, show_hex)
 
     names = list(palette)
@@ -130,7 +142,8 @@ def energypal_show(palette: str | Sequence[str] | None = None,
     continuous = [_palette_type(s) == "continuous" for s in specs]
     pals = [energypal(palette=p, n=n, label_style="id",
                       include_groups=include_groups,
-                      include_subtypes=include_subtypes) for p in names]
+                      include_subtypes=include_subtypes, adjust=adjust)
+            for p in names]
     if all(continuous):
         return _show_ramps(names, pals, specs)
     labels = _common_labels([p for p, c in zip(names, continuous, strict=True)
@@ -315,7 +328,8 @@ def _show_many(names: list[str], pals: list, labels: dict[str, str],
 def energypal_show_nested(palette: str | Sequence[str] | None = None,
                           order: Any = None, direction: float = 1,
                           label_style: str = "default",
-                          ncol: int = 1, link: str | None = None) -> Any:
+                          ncol: int = 1, link: str | None = None,
+                          adjust: dict[str, float] | None = None) -> Any:
     """Draw palettes as nested, vertical charts of their trees: one column
     per level, as deep as the palette goes, one row per leaf, each entry
     spanning the leaves beneath it and an entry with nothing beneath it
@@ -327,10 +341,12 @@ def energypal_show_nested(palette: str | Sequence[str] | None = None,
     With `order`, the ordering applies within each level, and each group
     follows its highest-ranked member. With `ncol` above 1, each palette is
     cut between groups into columns of about equal height, drawn side by
-    side; a group is never split. Returns the
+    side; a group is never split. `adjust` is applied to the colours drawn,
+    as in `energypal()`; {} shows the palette as published. Returns the
     matplotlib `Figure`; the cells drawn are in its `energypal_cells`
     attribute."""
     _mpl()
+    adjust = _resolve_adjust(adjust)
     import matplotlib.pyplot as plt
 
     label_style = _match_arg(label_style, ("default", "id", "short", "long"),
@@ -342,6 +358,11 @@ def energypal_show_nested(palette: str | Sequence[str] | None = None,
     names = [palette] if isinstance(palette, str) else list(palette)
     cells = {p: _nested_cells(p, order, direction, label_style, link)
              for p in names}
+    for x in cells.values():
+        for c, col in zip(x["cells"],
+                          _apply_adjust([c["color"] for c in x["cells"]], adjust),
+                          strict=True):
+            c["color"] = col
     # one panel per column of each palette
     panels = []
     for p in names:

@@ -316,6 +316,10 @@ energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
 #' @param drop_na_colors Logical; drop entries with no colour (default `TRUE`).
 #' @param unique_names Logical; make the returned names unique by appending a
 #'   numeric suffix to duplicates (default `TRUE`).
+#' @param adjust Optional list with `chroma` and/or `lightness`, applied to the
+#'   returned colours by [energypal_adjust()]. `NULL` (default) uses the
+#'   `energypal.adjust` option; `list()` turns it off. The palette file and
+#'   [energypal_table()] keep the original colours.
 #'
 #' @return A named character vector of hex colours.
 #' @examples
@@ -334,6 +338,9 @@ energypal_table <- function(palette = NULL, file = NULL, include_groups = TRUE,
 #' # The full hierarchy, groups and fuel subtypes included
 #' length(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE))
 #'
+#' # More vivid, the palette itself unchanged
+#' energypal("carriers", n = 4, adjust = list(chroma = 1.25))
+#'
 #' # What is available
 #' energypal_info()$name
 #' @seealso [energypal_info()] to list the available palettes,
@@ -350,8 +357,10 @@ energypal <- function(palette = NULL,
                       include_subtypes = FALSE,
                       label_style = c("id", "short", "long", "default"),
                       drop_na_colors = TRUE,
-                      unique_names = TRUE) {
+                      unique_names = TRUE,
+                      adjust = NULL) {
   label_style <- match.arg(label_style)
+  adjust <- .resolve_adjust(adjust)
   spec <- energypal_spec(palette = palette, file = file)
 
   # A continuous palette is a ramp, not a set of named entries: `n` interpolates
@@ -360,11 +369,11 @@ energypal <- function(palette = NULL,
   if (.palette_type(spec) == "continuous") {
     stops <- .palette_stops(spec)
     if (identical(as.numeric(direction), -1)) stops <- rev(stops)
-    if (is.null(n)) return(stops)
+    if (is.null(n)) return(.apply_adjust(stops, adjust))
     if (!is.numeric(n) || length(n) != 1L || n < 1) {
       stop("`n` must be a single positive number.", call. = FALSE)
     }
-    return(grDevices::colorRampPalette(stops)(n))
+    return(.apply_adjust(grDevices::colorRampPalette(stops)(n), adjust))
   }
 
   tab <- energypal_table(palette = palette, file = file, include_groups = TRUE)
@@ -408,7 +417,7 @@ energypal <- function(palette = NULL,
     }
     res <- res[seq_len(n)]
   }
-  res
+  .apply_adjust(res, adjust)
 }
 
 # The label of an entry that declares none: its identifier in words. A

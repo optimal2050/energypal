@@ -25,8 +25,9 @@ def _warn(msg: str) -> None:
 
 
 #: R's `options()` for this package: `energypal.palette` is the palette used
-#: when none is named.
-options: dict[str, Any] = {"energypal.palette": "carriers"}
+#: when none is named; `energypal.adjust` ({"chroma": .., "lightness": ..}) is
+#: applied to the colours `energypal_colors()` resolves.
+options: dict[str, Any] = {"energypal.palette": "carriers", "energypal.adjust": None}
 
 # cached palette specifications and family indexes (R: .energypal_cache)
 _CACHE: dict[Any, Any] = {}

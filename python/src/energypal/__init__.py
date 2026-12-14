@@ -7,6 +7,7 @@ grDevices::colorRampPalette(). The ggplot2 scales stay in R; matplotlib
 colormaps and the palette display are in `energypal.plot`.
 """
 from ._utils import EnergypalError, EnergypalWarning, options
+from .adjust import energypal_adjust
 from .gradient import energypal_gradient
 from .mapping import MATCH_METHODS, energypal_colors, energypal_colours, energypal_match
 from .nested import energypal_scale
@@ -43,7 +44,7 @@ __version__ = "0.1.1.dev0"
 
 __all__ = [
     "COMPUTED_ORDERS", "MATCH_METHODS", "EnergypalError", "EnergypalWarning",
-    "NamedColors", "energypal", "energypal_binned", "energypal_cmap",
+    "NamedColors", "energypal", "energypal_adjust", "energypal_binned", "energypal_cmap",
     "energypal_colors", "energypal_colours",
     "energypal_create", "energypal_gradient", "energypal_info", "energypal_match",
     "energypal_orders", "energypal_register", "energypal_scale", "energypal_show",

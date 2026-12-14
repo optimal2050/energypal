@@ -379,6 +379,12 @@ energypal_match <- function(sources,
 #'   drawing them identically (default `FALSE`). Grouping is by resolved carrier,
 #'   not by colour, so two carriers with the same hex code stay separate.
 #' @param spread,along Passed to [energypal_gradient()] when `gradient = TRUE`.
+#' @param adjust Optional list with `chroma` and/or `lightness`, passed to
+#'   [energypal_adjust()] for the resolved colours, after any gradient.
+#'   `unmapped_color` is left as given. `NULL` (default) uses the
+#'   `energypal.adjust` option, so `options(energypal.adjust = list(chroma =
+#'   1.25))` applies one adjustment to every chart of a session; `list()` turns
+#'   it off for one call. The palette files are not changed.
 #'
 #' @return A character vector of colours, the same length and order as
 #'   `sources`, named by the input labels.
@@ -400,8 +406,12 @@ energypal_match <- function(sources,
 #' # wind and solar from the default palette, where the first publishes none
 #' energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
 #'                  backup_palette = "carriers")
+#'
+#' # more vivid colours, the palette itself unchanged
+#' energypal_colors(c("Coal", "Natural Gas", "Wind"), adjust = list(chroma = 1.25))
 #' @seealso [energypal_match()] to see how each label was resolved,
-#'   [energypal_gradient()] for the shading itself, [energypal()] for the palette.
+#'   [energypal_gradient()] for the shading itself, [energypal_adjust()] for
+#'   chroma and lightness, [energypal()] for the palette.
 #' @export
 energypal_colors <- function(sources,
                              palette = NULL,
@@ -414,8 +424,10 @@ energypal_colors <- function(sources,
                              gradient = FALSE,
                              spread = 0.10,
                              along = c("lightness", "chroma"),
-                             backup_palette = NULL) {
+                             backup_palette = NULL,
+                             adjust = NULL) {
   along <- match.arg(along)
+  adjust <- .resolve_adjust(adjust)
   sources <- as.character(sources)
   m <- energypal_match(sources, palette = palette, file = file, method = method,
                        case_sensitive = case_sensitive, max_distance = max_distance,
@@ -428,6 +440,8 @@ energypal_colors <- function(sources,
   col[is.na(col)] <- unmapped_color
 
   if (gradient) col <- .apply_gradient(col, matched, spread, along)
+  hit <- !is.na(matched)
+  col[hit] <- .apply_adjust(col[hit], adjust)
   stats::setNames(col, sources)
 }
 

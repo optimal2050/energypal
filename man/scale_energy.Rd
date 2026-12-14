@@ -23,6 +23,7 @@ scale_fill_energy(
   gradient = FALSE,
   backup_palette = NULL,
   guide = "legend",
+  adjust = NULL,
   ...
 )
 
@@ -36,6 +37,7 @@ scale_colour_energy(
   gradient = FALSE,
   backup_palette = NULL,
   guide = "legend",
+  adjust = NULL,
   ...
 )
 
@@ -49,6 +51,7 @@ scale_color_energy(
   gradient = FALSE,
   backup_palette = NULL,
   guide = "legend",
+  adjust = NULL,
   ...
 )
 
@@ -57,6 +60,7 @@ scale_fill_energy_c(
   file = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -65,6 +69,7 @@ scale_colour_energy_c(
   file = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -73,6 +78,7 @@ scale_color_energy_c(
   file = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -82,6 +88,7 @@ scale_fill_energy_b(
   breaks = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -91,6 +98,7 @@ scale_colour_energy_b(
   breaks = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -100,6 +108,7 @@ scale_color_energy_b(
   breaks = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 }
@@ -138,6 +147,12 @@ in turn for labels that \code{palette} leaves without a colour. See
 \code{palette}, in the backup's ordering of the same name.}
 
 \item{guide, na.value, ...}{Passed to the underlying ggplot2 scale.}
+
+\item{adjust}{Optional list with \code{chroma} and/or \code{lightness}, applied to
+the scale's colours by \code{\link[=energypal_adjust]{energypal_adjust()}}: the resolved colours of the
+discrete scales, the stops of the \verb{_c()} and \verb{_b()} variants. \code{NULL}
+(default) uses the \code{energypal.adjust} option, read when the scale is made;
+\code{list()} turns it off. See \code{\link[=energypal_colors]{energypal_colors()}}.}
 
 \item{breaks}{For \verb{_b()}, the bin boundaries. \code{NULL} (default) uses the
 palette's declared breaks.}

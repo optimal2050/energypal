@@ -13,7 +13,8 @@ energypal_show(
   include_subtypes = FALSE,
   show_hex = TRUE,
   layout = c("auto", "rows"),
-  ncol = NULL
+  ncol = NULL,
+  adjust = NULL
 )
 }
 \arguments{
@@ -42,6 +43,10 @@ its own, labelled in its own words.}
 \item{ncol}{With \code{layout = "rows"}, the number of swatches in a row; a
 palette with more entries continues on further rows. \code{NULL} (default)
 takes as many as fit at a readable width.}
+
+\item{adjust}{Optional list with \code{chroma} and/or \code{lightness}, applied to the
+colours drawn by \code{\link[=energypal_adjust]{energypal_adjust()}}. \code{NULL} (default) uses the
+\code{energypal.adjust} option; \code{list()} shows the palette as published.}
 }
 \value{
 Invisibly, the palette(s) drawn: a named colour vector for a single

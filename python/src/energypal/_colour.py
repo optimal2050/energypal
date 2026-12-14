@@ -84,6 +84,45 @@ def from_oklab(lab: tuple[float, float, float]) -> str:
     return _hex((_byte(_companded(r)), _byte(_companded(g)), _byte(_companded(b))))
 
 
+# share of the gamut limit kept when a target chroma falls outside it
+_GAMUT_MARGIN = 0.995
+_TOL = 1e-6
+
+
+def _in_gamut(L: float, a: float, b: float) -> bool:
+    """Unclipped OKLAB -> linear sRGB with farver's encoding constants."""
+    l = L + 0.3963377774 * a + 0.2158037573 * b  # noqa: E741
+    m = L - 0.1055613458 * a - 0.0638541728 * b
+    s = L - 0.0894841775 * a - 1.2914855480 * b
+    l, m, s = l * l * l, m * m * m, s * s * s  # noqa: E741
+    r = 4.0767245293 * l - 3.3072168827 * m + 0.2307590544 * s
+    g = -1.2681437731 * l + 2.6093323231 * m - 0.3411344290 * s
+    bl = -0.0041119885 * l - 0.7034763098 * m + 1.7068625689 * s
+    return all(-_TOL <= v <= 1 + _TOL for v in (r, g, bl))
+
+
+def _gamut_scale(L: float, a: float, b: float, hi: float) -> float:
+    """Largest factor in [0, hi] by which a and b can be scaled in gamut."""
+    lo, hi = 0.0, float(hi)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if _in_gamut(L, a * mid, b * mid):
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def fit_gamut(lab: tuple[float, float, float]) -> tuple[float, float, float]:
+    """An OKLAB colour brought inside sRGB by lowering chroma at fixed
+    lightness and hue (R: .fit_gamut()); a colour inside is untouched."""
+    L, a, b = lab
+    if _in_gamut(L, a, b):
+        return lab
+    k = _gamut_scale(L, a, b, 1) * _GAMUT_MARGIN
+    return (L, a * k, b * k)
+
+
 # farver's D65 white, from its chromaticity coordinates
 _WX = 100 / 0.32902 * 0.31271
 _WY = 100.0

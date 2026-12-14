@@ -76,3 +76,18 @@ def test_matching_warns_on_genuine_ambiguity():
     with pytest.warns(ep.EnergypalWarning, match="Ambiguous energy source"):
         ep.energypal_match(["Bio gas"], palette="carriers", method="fuzzy",
                            max_distance=0.2)
+
+
+def test_adjust_option_applies_and_empty_turns_it_off():
+    base = ep.energypal_colors(["Natural Gas", "Wind"])
+    boosted = ep.energypal_colors(["Natural Gas", "Wind"], adjust={"chroma": 1.25})
+    assert list(boosted) != list(base)
+    old = ep.options["energypal.adjust"]
+    try:
+        ep.options["energypal.adjust"] = {"chroma": 1.25}
+        assert list(ep.energypal_colors(["Natural Gas", "Wind"])) == list(boosted)
+        assert list(ep.energypal_colors(["Natural Gas", "Wind"], adjust={})) == list(base)
+    finally:
+        ep.options["energypal.adjust"] = old
+    # the palette itself is untouched
+    assert ep.energypal("carriers")["FossilGas"] == base[0]
