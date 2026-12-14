@@ -130,7 +130,7 @@ palette specifically.
 
 Regressions worth knowing about, each pinned by a test:
 
-- Every `unique(owid_energy_mix$source)` must resolve to a colour in `carriers` and `technologies`,
+- Every `unique(owid_energy_mix$source)` must resolve to a colour in `carriers` and `processes`,
   and must at minimum be *recognised* in every palette — the answer is a colour or an explicit
   `unpublished`, never a shrug. The package could not colour its own example dataset for a while.
 - A colourless entry must not outrank an alias that has a colour. "Natural Gas" names a subtype

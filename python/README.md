@@ -2,7 +2,7 @@
 
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
-Python binding of the R package [energypal](https://github.com/optimal2050/energypal): colour palettes for energy data, specified as YAML hierarchies of energy carriers and technologies. The palettes include variants that approximate the conventions of the EIA, EPA, IPCC and Our World in Data, the PyPSA-Eur technology colours, two combined palettes that hold every entry in one tree, and continuous scales from the Global Wind Atlas and Global Solar Atlas maps. A matcher resolves the source labels of datasets to palette entries in several stages.
+Python binding of the R package [energypal](https://github.com/optimal2050/energypal): colour palettes for energy data, specified as YAML hierarchies of energy carriers and processes. The palettes include variants that approximate the conventions of the EIA, EPA, IPCC and Our World in Data, the PyPSA-Eur technology colours, a cost palette, and continuous scales from the Global Wind Atlas and Global Solar Atlas maps. A matcher resolves the source labels of datasets to palette entries in several stages.
 
 ```python
 import energypal as ep

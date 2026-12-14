@@ -134,7 +134,8 @@ distinct tones of it (default \code{FALSE}). See \code{\link[=energypal_gradient
 
 \item{backup_palette}{Optional character vector of palette names, consulted
 in turn for labels that \code{palette} leaves without a colour. See
-\code{\link[=energypal_match]{energypal_match()}}.}
+\code{\link[=energypal_match]{energypal_match()}}. With \code{order}, their labels follow those of
+\code{palette}, in the backup's ordering of the same name.}
 
 \item{guide, na.value, ...}{Passed to the underlying ggplot2 scale.}
 

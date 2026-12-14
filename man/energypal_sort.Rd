@@ -4,7 +4,14 @@
 \alias{energypal_sort}
 \title{Order data labels by a palette ordering}
 \usage{
-energypal_sort(x, order, palette = NULL, file = NULL, direction = 1)
+energypal_sort(
+  x,
+  order,
+  palette = NULL,
+  file = NULL,
+  direction = 1,
+  backup_palette = NULL
+)
 }
 \arguments{
 \item{x}{Character vector or factor of labels. For a factor, its levels are
@@ -20,6 +27,10 @@ property, a computed ordering, or a character vector of entry ids. See
 \item{file}{Path to a palette file, taking precedence over \code{palette}.}
 
 \item{direction}{\code{1} (default) or \code{-1} to reverse the order.}
+
+\item{backup_palette}{Optional character vector of palette names, for labels
+\code{palette} leaves without a colour (see \code{\link[=energypal_match]{energypal_match()}}). Their labels
+follow those of \code{palette}, in the backup's ordering of the same name.}
 }
 \value{
 A factor of the same length as \code{x}, with one level per distinct
@@ -49,6 +60,10 @@ energypal_sort(c("Wind", "Coal", "Natural Gas", "Solar", "Coal"),
 
 energypal_sort(c("Fuel", "Investment", "Fixed O&M"),
                order = "cost_structure", palette = "costs")
+
+# storage and trade are processes, stacked above the carriers
+energypal_sort(c("Solar", "Imports", "Coal", "Battery"), "firmness",
+               backup_palette = "processes", direction = -1)
 }
 \seealso{
 \code{\link[=energypal_orders]{energypal_orders()}}, \code{\link[=scale_fill_energy]{scale_fill_energy()}}

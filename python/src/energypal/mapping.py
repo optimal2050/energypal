@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
+from typing import Any
 
 import pyarrow as pa
 
@@ -112,7 +113,9 @@ def energypal_match(sources: Sequence[str | None] | str, palette: str | None = N
     the matched entry, its colour, the stage that matched, and the candidates
     of an ambiguous match. A label `palette` leaves without a colour is tried
     against each of `backup_palette` in turn; a `palette` column then names
-    the palette that resolved each label."""
+    the palette that resolved each label. The exact, canonical and alias
+    stages run across `palette` and every backup before the fuzzy and
+    contains stages."""
     sources = [sources] if isinstance(sources, str) else [
         None if s is None else str(s) for s in sources]
     if backup_palette is not None:
@@ -127,6 +130,12 @@ def energypal_match(sources: Sequence[str | None] | str, palette: str | None = N
         _stop("unknown matching method(s): %s. Available: %s"
               % (", ".join(_unique(bad)), ", ".join(MATCH_METHODS)))
     tab = energypal_table(palette=palette, file=file, include_groups=True)
+    if backup_palette:
+        primary = tab["palette"][0].as_py() if tab.num_rows else None
+        res = _match_with_backups(sources, palette, file, stages, backup_palette,
+                                  primary, case_sensitive=case_sensitive,
+                                  max_distance=max_distance, warn=warn)
+        return _with_full_palette(res, tab, include_full_palette, True)
     lut = _lookup_table(tab)
     colored = [r for r in lut if r["has_color"]]
     src = _unique(sources)
@@ -182,29 +191,57 @@ def energypal_match(sources: Sequence[str | None] | str, palette: str | None = N
             res[i].update(matched=got["name"], color=got["color"],
                           method=got["method"], candidates=got["candidates"])
     settle_unpublished()
-    schema = _MATCH_SCHEMA
-    if backup_palette:
-        schema = _MATCH_SCHEMA.append(pa.field("palette", pa.string()))
-        primary = tab["palette"][0].as_py() if tab.num_rows else None
-        for r in res:
-            r["palette"] = None if r["matched"] is None else primary
-        for b in backup_palette:
-            todo = [r for r in res if r["color"] is None and r["original"]]
-            if not todo:
-                break
-            mb = energypal_match([r["original"] for r in todo], palette=b,
-                                 method=method, case_sensitive=case_sensitive,
-                                 max_distance=max_distance, warn=warn).to_pylist()
-            by = {}
-            for row in mb:
-                by.setdefault(row["original"], row)
-            for r in todo:
-                got = by.get(r["original"])
-                if got is not None and got["color"] is not None:
-                    r.update(matched=got["matched"], color=got["color"],
-                             method=got["method"], candidates=got["candidates"],
-                             palette=b)
-    if include_full_palette:
+    return _with_full_palette(res, tab, include_full_palette, False)
+
+
+def _match_with_backups(sources: list, palette: str | None, file: str | None,
+                        stages: list[str], backups: list[str], primary: str | None,
+                        **kw: Any) -> list[dict]:
+    """With backups, the precise stages run across the palette and every
+    backup before any loose stage: an alias in a backup beats a near spelling
+    in the palette itself."""
+    precise = [m for m in stages if m in _PRECISE]
+    loose = [m for m in stages if m not in _PRECISE]
+    passes = [precise, loose] if precise and loose else [precise + loose]
+    keys = ("matched", "color", "method", "candidates")
+
+    def is_open(r: dict) -> bool:
+        return r["color"] is None and bool(r["original"])
+
+    def take(todo: list[dict], pal: str | None, fl: str | None,
+             m: list[str], name: str | None) -> None:
+        if not todo:
+            return
+        by: dict = {}
+        for row in energypal_match([r["original"] for r in todo], palette=pal,
+                                   file=fl, method=m, **kw).to_pylist():
+            by.setdefault(row["original"], row)
+        for r in todo:
+            got = by.get(r["original"])
+            if got is not None and got["color"] is not None:
+                r.update({k: got[k] for k in keys}, palette=name)
+
+    res = energypal_match(sources, palette=palette, file=file, method=passes[0],
+                          **kw).to_pylist()
+    for r in res:
+        r["palette"] = None if r["matched"] is None else primary
+    for k, m in enumerate(passes):
+        # a label the palette knows but leaves uncoloured is settled for it, as
+        # without backups; only the backups go on to the loose stages
+        if k > 0:
+            take([r for r in res if is_open(r) and r["matched"] is None],
+                 palette, file, m, primary)
+        for b in backups:
+            take([r for r in res if is_open(r)], b, None, m, b)
+    return res
+
+
+def _with_full_palette(res: list[dict], tab: pa.Table, include: bool,
+                       backups: bool) -> pa.Table:
+    """Appends the entries of the palette that nothing matched."""
+    schema = (_MATCH_SCHEMA.append(pa.field("palette", pa.string())) if backups
+              else _MATCH_SCHEMA)
+    if include:
         names, cols = tab["name"].to_pylist(), tab["color"].to_pylist()
         matched = {r["matched"] for r in res}
         missing = set(n for n, c in zip(names, cols, strict=True)
@@ -217,7 +254,7 @@ def energypal_match(sources: Sequence[str | None] | str, palette: str | None = N
             if n in missing:
                 row = {"original": None, "matched": n, "color": c,
                        "method": "palette_fill", "candidates": None}
-                if backup_palette:
+                if backups:
                     row["palette"] = tab["palette"][0].as_py()
                 res.append(row)
     return pa.Table.from_pylist(res, schema=schema)

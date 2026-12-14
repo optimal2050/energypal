@@ -25,6 +25,20 @@ meta:
   version: "0.1.1"
 
 # ---------------------------------------------------------------------------
+# Orderings - for arranging visuals only, never a model input.
+# ---------------------------------------------------------------------------
+orders:
+  firmness:
+    _note: >
+      Presentation only. The firmness ordering of `carriers` for power
+      processes, for drawing a generation stack from the bottom: fixed, then
+      firm, then variable, then balancing (storage, then trade). Not an
+      operational ranking.
+    _source: "Conventional baseload / dispatchable / variable grouping; indicative only"
+    _order: [Nuclear, Geothermal, CoalFired, Biomass, Hydro, GasFired, OilFired,
+             Wind, Solar, Ocean, Storage, Transmission]
+
+# ---------------------------------------------------------------------------
 # Properties
 # ---------------------------------------------------------------------------
 properties:
@@ -239,7 +253,8 @@ colors:
     _short: Transmission
     _long: Transmission and Trade Links
     _aliases: [trade, interconnector, interconnectors, interconnection, cross border,
-               electricity trade, exchange]
+               electricity trade, exchange, imports, import, net imports, net import,
+               exports, export, net exports, net export]
     Interconnectors:
       _color: "#1F4BA8"
       _long: Electricity Interconnectors

@@ -224,6 +224,9 @@ energypal_orders <- function(palette = NULL, file = NULL) {
 #'   `energypal.palette` option, or `"carriers"`.
 #' @param file Path to a palette file, taking precedence over `palette`.
 #' @param direction `1` (default) or `-1` to reverse the order.
+#' @param backup_palette Optional character vector of palette names, for labels
+#'   `palette` leaves without a colour (see [energypal_match()]). Their labels
+#'   follow those of `palette`, in the backup's ordering of the same name.
 #'
 #' @return A factor of the same length as `x`, with one level per distinct
 #'   label in palette order.
@@ -233,12 +236,18 @@ energypal_orders <- function(palette = NULL, file = NULL) {
 #'
 #' energypal_sort(c("Fuel", "Investment", "Fixed O&M"),
 #'                order = "cost_structure", palette = "costs")
+#'
+#' # storage and trade are processes, stacked above the carriers
+#' energypal_sort(c("Solar", "Imports", "Coal", "Battery"), "firmness",
+#'                backup_palette = "processes", direction = -1)
 #' @seealso [energypal_orders()], [scale_fill_energy()]
 #' @export
-energypal_sort <- function(x, order, palette = NULL, file = NULL, direction = 1) {
+energypal_sort <- function(x, order, palette = NULL, file = NULL, direction = 1,
+                           backup_palette = NULL) {
   if (!is.character(x) && !is.factor(x)) {
     stop("`x` must be a character vector or a factor.", call. = FALSE)
   }
   lv <- if (is.factor(x)) levels(x) else unique(x[!is.na(x)])
-  factor(as.character(x), levels = .order_levels(lv, palette, file, order, direction))
+  factor(as.character(x), levels = .order_levels(lv, palette, file, order, direction,
+                                                  backup_palette))
 }

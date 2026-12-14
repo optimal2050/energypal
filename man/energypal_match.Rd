@@ -46,7 +46,10 @@ between 0 and 1 (default \code{0.4}).}
 \item{backup_palette}{Optional character vector of palette names. A label
 that \code{palette} leaves without a colour, because it does not publish the
 entry or does not resolve the label, is matched against each of these in
-turn, and the first colour found is used.}
+turn, and the first colour found is used. The exact, canonical and alias
+stages run across \code{palette} and every backup before the fuzzy and
+contains stages, so an alias in a backup wins over a near spelling in
+\code{palette}.}
 }
 \value{
 A data frame with one row per distinct source and columns \code{original},

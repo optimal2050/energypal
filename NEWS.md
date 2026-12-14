@@ -36,7 +36,10 @@
   EPA Power Profiler, with separate wind, solar and hydro.
 * New `backup_palette` argument in `energypal_match()`, `energypal_colors()`
   and the discrete scales: labels the palette leaves without a colour are
-  matched against the backup palettes in turn.
+  matched against the backup palettes in turn. The exact, canonical and alias
+  stages run across the palette and its backups before the fuzzy and
+  contains stages, so "Trade" finds the trade alias of `processes` rather
+  than `Crude`.
 * New `energypal_show_nested()` draws the tree of one or more discrete
   palettes: a column per level, a row per leaf. `ncol` cuts it between
   groups, and `link` adds the linked entries of another palette. An ordering
@@ -49,7 +52,11 @@
 * `processes`: the Electric Power group has the colour of electricity.
 * New `energypal_sort()` returns data labels as a factor in the order of a
   palette ordering, which sets the stack order of a chart as well as the
-  legend. The `order` argument of the scales arranges the legend only.
+  legend. The `order` argument of the scales arranges the legend only. With
+  `backup_palette`, labels found in a backup follow those of the palette, in
+  the backup's ordering of the same name.
+* `processes` has a `firmness` ordering of power processes that ends with
+  storage, then trade; "imports" and "exports" are trade aliases.
 * `energypal_match()`: where entry names differ only in case, a label written
   exactly as one of them matches that one.
 * New `energypal_scale()` returns a palette's hierarchy, with its aliases, as a

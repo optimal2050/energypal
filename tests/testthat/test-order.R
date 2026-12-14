@@ -210,6 +210,16 @@ test_that("energypal_sort() orders data labels by a palette ordering", {
   expect_error(energypal_sort(1:3, "alpha"), "character")
 })
 
+test_that("labels found in a backup follow, in the backup's ordering", {
+  x <- c("Imports", "Solar", "Battery", "Coal", "Flux", "Wind")
+  got <- levels(energypal_sort(x, "firmness", backup_palette = "processes"))
+  # carriers first in their firmness, then storage before trade, then unmatched
+  expect_identical(got, c("Coal", "Wind", "Solar", "Battery", "Imports", "Flux"))
+  rev_got <- levels(energypal_sort(x, "firmness", backup_palette = "processes",
+                                   direction = -1))
+  expect_identical(rev_got, rev(got))
+})
+
 test_that("the costs palette orders cost components", {
   s <- energypal_sort(c("Fuel", "Penalty", "Investment", "Fixed O&M"),
                       "cost_structure", palette = "costs")

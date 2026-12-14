@@ -169,7 +169,10 @@
 #' @param backup_palette Optional character vector of palette names. A label
 #'   that `palette` leaves without a colour, because it does not publish the
 #'   entry or does not resolve the label, is matched against each of these in
-#'   turn, and the first colour found is used.
+#'   turn, and the first colour found is used. The exact, canonical and alias
+#'   stages run across `palette` and every backup before the fuzzy and
+#'   contains stages, so an alias in a backup wins over a near spelling in
+#'   `palette`.
 #'
 #' @return A data frame with one row per distinct source and columns `original`,
 #'   `matched` (entry name, or `NA`), `color`, `method` (which stage resolved it)
@@ -214,6 +217,12 @@ energypal_match <- function(sources,
   # Matching wants the widest lookup table, unlike the plotting default: data
   # may well say "Anthracite" or "Fossil Fuels".
   tab <- energypal_table(palette = palette, file = file, include_groups = TRUE)
+  if (length(backup_palette)) {
+    res <- .match_with_backups(sources, palette, file, method, backup_palette,
+                               tab$palette[1], case_sensitive = case_sensitive,
+                               max_distance = max_distance, warn = warn)
+    return(.with_full_palette(res, tab, include_full_palette))
+  }
   lut <- .lookup_table(tab)
 
   src <- unique(sources)
@@ -296,24 +305,49 @@ energypal_match <- function(sources,
   res$matched[settle] <- unpublished[settle]
   res$method[settle] <- "unpublished"
 
-  # Labels left without a colour are tried against each backup in turn.
-  if (length(backup_palette)) {
-    res$palette <- ifelse(is.na(res$matched), NA_character_, tab$palette[1])
-    cols <- c("matched", "color", "method", "candidates")
-    for (b in backup_palette) {
-      todo <- which(is.na(res$color) & !is.na(res$original) & nzchar(res$original))
-      if (!length(todo)) break
-      mb <- energypal_match(res$original[todo], palette = b, method = method,
-                            case_sensitive = case_sensitive,
-                            max_distance = max_distance, warn = warn)
-      got <- mb[match(res$original[todo], mb$original), cols]
-      ok <- !is.na(got$color)
-      res[todo[ok], cols] <- got[ok, ]
-      res$palette[todo[ok]] <- b
-    }
+  .with_full_palette(res, tab, include_full_palette)
+}
+
+# With backups, the precise stages run across the palette and every backup
+# before any loose stage: an alias in a backup beats a near spelling in the
+# palette itself ("Trade" is not read as "Crude").
+.match_with_backups <- function(sources, palette, file, method, backups, main, ...) {
+  precise <- intersect(method, .precise_methods)
+  loose <- setdiff(method, .precise_methods)
+  passes <- if (length(precise) && length(loose)) list(precise, loose)
+            else list(c(precise, loose))
+  cols <- c("matched", "color", "method", "candidates")
+  open <- function(res) {
+    which(is.na(res$color) & !is.na(res$original) & nzchar(res$original))
+  }
+  take <- function(res, todo, pal, fl, m, name) {
+    if (!length(todo)) return(res)
+    mb <- energypal_match(res$original[todo], palette = pal, file = fl, method = m, ...)
+    got <- mb[match(res$original[todo], mb$original), cols]
+    ok <- !is.na(got$color)
+    res[todo[ok], cols] <- got[ok, ]
+    res$palette[todo[ok]] <- name
+    res
   }
 
-  if (include_full_palette) {
+  res <- energypal_match(sources, palette = palette, file = file,
+                         method = passes[[1]], ...)
+  res$palette <- ifelse(is.na(res$matched), NA_character_, main)
+  for (k in seq_along(passes)) {
+    # a label the palette knows but leaves uncoloured is settled for it, as
+    # without backups; only the backups go on to the loose stages
+    if (k > 1L) {
+      res <- take(res, intersect(open(res), which(is.na(res$matched))),
+                  palette, file, passes[[k]], main)
+    }
+    for (b in backups) res <- take(res, open(res), b, NULL, passes[[k]], b)
+  }
+  res
+}
+
+# Appends the entries of the palette that nothing matched.
+.with_full_palette <- function(res, tab, include) {
+  if (include) {
     missing <- setdiff(tab$name[!is.na(tab$color) & nzchar(tab$color)], res$matched)
     if (length(missing)) {
       keep <- !duplicated(tab$name)
@@ -327,7 +361,6 @@ energypal_match <- function(sources,
       res <- rbind(res, extra)
     }
   }
-
   rownames(res) <- NULL
   res
 }

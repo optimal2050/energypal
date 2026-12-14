@@ -222,6 +222,11 @@ call("match", "energypal_match", bk, "pypsa", backup_palette = "carriers",
      include_full_palette = TRUE)
 call("match", "energypal_colors", c("Wind", "Wind 2", "Coal", "Flux"), "ipcc",
      backup_palette = "carriers", gradient = TRUE)
+# precise stages of the backups before loose stages of the palette
+bal <- c("Coal", "Trade", "Crude", "Imports", "Battery", "Storage", "Flux")
+call("match", "energypal_match", bal, "carriers", backup_palette = "processes")
+call("match", "energypal_match", bal, "carriers", backup_palette = "processes",
+     method = c("alias", "fuzzy"))
 
 # ---- orderings and gradients ---------------------------------------------------- #
 
@@ -248,6 +253,10 @@ call("order", "sort_levels", srt, "alpha")
 call("order", "sort_levels", "Solar", c("Wind", "Solar"))
 call("order", "sort_levels", c("Fuel", "Investment", "Fixed O&M", "CO2", "annuity"),
      "cost_structure", palette = "costs")
+call("order", "sort_levels", c(srt, "Battery", "Storage", "Imports", "Trade"),
+     "firmness", backup_palette = "processes", direction = -1)
+call("order", "sort_levels", c(srt, "Battery", "Imports"), "alpha",
+     backup_palette = "processes")
 grads <- c("#FFA500", "#FFD700", "#FFFFFF", "#000000", "#808080", "#2C2C2C",
            "#4682B4", "#00FF00", "steelblue", hexes[1:12])
 for (g in grads) {

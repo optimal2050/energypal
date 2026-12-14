@@ -193,13 +193,16 @@ def energypal_orders(palette: str | None = None, file: str | None = None) -> pa.
 
 def energypal_sort(x: Sequence[str | None] | str, order: Any,
                    palette: str | None = None, file: str | None = None,
-                   direction: float = 1) -> list[str]:
+                   direction: float = 1,
+                   backup_palette: str | Sequence[str] | None = None) -> list[str]:
     """The distinct labels of `x` in the order of a palette ordering.
 
     Labels are resolved with `energypal_match()`; one that cannot be resolved,
-    or that the ordering does not reach, is placed last. R returns a factor;
-    here the ordered labels serve as `hue_order`, `category_orders` or the
-    categories of a `pandas.Categorical`. Presentation only.
+    or that the ordering does not reach, is placed last. Labels resolved in a
+    `backup_palette` follow those of `palette`, in the backup's ordering of
+    the same name. R returns a factor; here the ordered labels serve as
+    `hue_order`, `category_orders` or the categories of a
+    `pandas.Categorical`. Presentation only.
     """
     from .mapping import energypal_match
     from .table import energypal_table
@@ -208,20 +211,43 @@ def energypal_sort(x: Sequence[str | None] | str, order: Any,
     levels = list(dict.fromkeys(str(v) for v in x if not _missing(v)))
     if not levels:
         return []
-    m = energypal_match(levels, palette=palette, file=file, warn=False)
+    backups = ([] if backup_palette is None else [backup_palette]
+               if isinstance(backup_palette, str) else list(backup_palette))
+    m = energypal_match(levels, palette=palette, file=file, warn=False,
+                        backup_palette=backups or None)
     matched = dict(zip(m["original"].to_pylist(), m["matched"].to_pylist(),
                        strict=True))
+    found_in = (dict(zip(m["original"].to_pylist(), m["palette"].to_pylist(),
+                         strict=True)) if backups else {})
     tab = energypal_table(palette=palette, file=file, include_groups=True,
                           order=order)
-    pos: dict = {}
-    for i, n in enumerate(tab["name"].to_pylist()):
-        pos.setdefault(n, i)
-    rank, extra = [], tab.num_rows
+    main = tab["palette"][0].as_py() if tab.num_rows else None
+
+    def positions(t: pa.Table) -> dict:
+        pos: dict = {}
+        for i, n in enumerate(t["name"].to_pylist()):
+            pos.setdefault(n, i)
+        return pos
+
+    pos = positions(tab)
+    rank: list = []
     for lv in levels:
-        r = pos.get(matched.get(lv))
+        p = found_in.get(lv)
+        rank.append(None if p is not None and p != main else pos.get(matched.get(lv)))
+    base = tab.num_rows
+    for b in backups:
+        here = [i for i, lv in enumerate(levels) if found_in.get(lv) == b]
+        if not here:
+            continue
+        btab = energypal_table(palette=b, include_groups=True, order=order)
+        bpos = positions(btab)
+        for i in here:
+            r = bpos.get(matched.get(levels[i]))
+            rank[i] = None if r is None else base + r
+        base += btab.num_rows
+    for i, r in enumerate(rank):
         if r is None:
-            r, extra = extra, extra + 1
-        rank.append(r)
+            rank[i], base = base, base + 1
     out = [levels[i] for i in sorted(range(len(levels)), key=lambda i: (rank[i], i))]
     try:
         if float(direction) == -1:

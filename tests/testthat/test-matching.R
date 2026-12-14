@@ -254,6 +254,15 @@ test_that("backup palettes colour what the first palette does not publish", {
   expect_error(energypal_match("Coal", backup_palette = 1), "backup_palette")
 })
 
+test_that("an alias in a backup wins over a near spelling in the palette", {
+  m <- energypal_match(c("Trade", "Crude", "Imports", "Flux"), palette = "carriers",
+                       backup_palette = "processes")
+  expect_identical(m$matched, c("Transmission", "Crude", "Transmission", NA))
+  expect_identical(m$palette, c("processes", "carriers", "processes", NA))
+  # without the backup, the near spelling is still found
+  expect_identical(energypal_match("Trade", warn = FALSE)$method, "fuzzy")
+})
+
 test_that("the scale passes backup palettes on", {
   skip_if_not_installed("ggplot2")
   d <- data.frame(x = 1:3, y = 1, s = c("Coal", "Wind", "Solar"))

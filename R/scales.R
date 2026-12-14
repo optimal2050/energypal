@@ -32,17 +32,36 @@
 # ancestor. So a label that resolves to a subtype ("Lignite", say) rather than
 # to its carrier lands beside the other fossil fuels without any special
 # handling here.
-.order_levels <- function(levels, palette, file, order, direction) {
+#
+# A label resolved in a backup palette follows those of `palette`, ranked in the
+# backup's own ordering of the same name; a backup that declares none keeps its
+# file order.
+.order_levels <- function(levels, palette, file, order, direction,
+                          backup_palette = NULL) {
   reverse <- identical(as.numeric(direction), -1)
   if (is.null(order)) return(if (reverse) rev(levels) else levels)
 
-  m <- energypal_match(levels, palette = palette, file = file, warn = FALSE)
-  matched <- m$matched[match(levels, m$original)]
+  m <- energypal_match(levels, palette = palette, file = file, warn = FALSE,
+                       backup_palette = backup_palette)
+  at <- match(levels, m$original)
+  matched <- m$matched[at]
 
   tab <- energypal_table(palette = palette, file = file, include_groups = TRUE,
                          order = order)
   rank <- match(matched, tab$name)
-  rank[is.na(rank)] <- nrow(tab) + seq_len(sum(is.na(rank)))
+  base <- nrow(tab)
+  if (length(backup_palette)) {
+    from <- m$palette[at]
+    rank[!is.na(from) & from != tab$palette[1]] <- NA
+    for (b in backup_palette) {
+      here <- which(!is.na(from) & from == b)
+      if (!length(here)) next
+      btab <- energypal_table(palette = b, include_groups = TRUE, order = order)
+      rank[here] <- base + match(matched[here], btab$name)
+      base <- base + nrow(btab)
+    }
+  }
+  rank[is.na(rank)] <- base + seq_len(sum(is.na(rank)))
   out <- levels[order(rank, seq_along(levels))]
 
   # Reverse the resulting sequence rather than the table. A palette may hold the
@@ -112,7 +131,8 @@
 #'   distinct tones of it (default `FALSE`). See [energypal_gradient()].
 #' @param backup_palette Optional character vector of palette names, consulted
 #'   in turn for labels that `palette` leaves without a colour. See
-#'   [energypal_match()].
+#'   [energypal_match()]. With `order`, their labels follow those of
+#'   `palette`, in the backup's ordering of the same name.
 #' @param breaks For `_b()`, the bin boundaries. `NULL` (default) uses the
 #'   palette's declared breaks.
 #' @param guide,na.value,... Passed to the underlying ggplot2 scale.
@@ -185,7 +205,7 @@ scale_color_energy <- scale_colour_energy
 
   limits_fn <- function(observed) {
     observed <- as.character(observed)
-    lv <- .order_levels(observed, palette, file, order, direction)
+    lv <- .order_levels(observed, palette, file, order, direction, backup_palette)
     seen$levels <- lv
     lv
   }
