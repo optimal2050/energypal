@@ -138,6 +138,9 @@ panels:
       - fn: energypal_gradient
         args: [color, 'n', spread, along]
         note: 'Shades of a colour.'
+      - fn: energypal_adjust
+        args: [color, chroma, lightness]
+        note: 'Vivid or muted, hue fixed. Also `adjust =`.'
 
   - title: Shades for units
     items:
@@ -152,7 +155,7 @@ panels:
             theme_minimal(base_size = 8)
         show_code: true
         w: 2.58
-        h: 1.4
+        h: 1.15
         alt: Six generating units, each in a shade of its carrier colour
 
   - title: Order the data
