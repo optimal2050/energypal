@@ -9,7 +9,14 @@ or that the ordering does not reach, is placed last.
 ## Usage
 
 ``` r
-energypal_sort(x, order, palette = NULL, file = NULL, direction = 1)
+energypal_sort(
+  x,
+  order,
+  palette = NULL,
+  file = NULL,
+  direction = 1,
+  backup_palette = NULL
+)
 ```
 
 ## Arguments
@@ -37,6 +44,14 @@ energypal_sort(x, order, palette = NULL, file = NULL, direction = 1)
 - direction:
 
   `1` (default) or `-1` to reverse the order.
+
+- backup_palette:
+
+  Optional character vector of palette names, for labels `palette`
+  leaves without a colour (see
+  [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md)).
+  Their labels follow those of `palette`, in the backup's ordering of
+  the same name.
 
 ## Value
 
@@ -75,4 +90,10 @@ energypal_sort(c("Fuel", "Investment", "Fixed O&M"),
                order = "cost_structure", palette = "costs")
 #> [1] Fuel       Investment Fixed O&M 
 #> Levels: Investment Fixed O&M Fuel
+
+# storage and trade are processes, stacked above the carriers
+energypal_sort(c("Solar", "Imports", "Coal", "Battery"), "firmness",
+               backup_palette = "processes", direction = -1)
+#> [1] Solar   Imports Coal    Battery
+#> Levels: Imports Battery Solar Coal
 ```

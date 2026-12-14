@@ -100,7 +100,10 @@ energypal_colours(
   Optional character vector of palette names. A label that `palette`
   leaves without a colour, because it does not publish the entry or does
   not resolve the label, is matched against each of these in turn, and
-  the first colour found is used.
+  the first colour found is used. The exact, canonical and alias stages
+  run across `palette` and every backup before the fuzzy and contains
+  stages, so an alias in a backup wins over a near spelling in
+  `palette`.
 
 ## Value
 

@@ -68,14 +68,16 @@
 <li>An entry without a label is shown with its identifier in words (<code>SolidBiomass</code> reads “Solid Biomass”).</li>
 <li>New <code>costs</code> palette for cost components (investment, fixed and variable O&amp;M, fuel, carbon, taxes, subsidies, trade, network, penalty), with a <code>cost_structure</code> ordering.</li>
 <li>The <code>epa</code> palette is now the <code>epa</code> family: <code>epa_ghg</code> (the greenhouse gas inventory palette, formerly <code>epa</code>, and the family default, so <code>"epa"</code> still resolves to it) and the new <code>epa_generation</code>, the generation fuel mix of the EPA Power Profiler, with separate wind, solar and hydro.</li>
-<li>New <code>backup_palette</code> argument in <code><a href="../reference/energypal_match.html">energypal_match()</a></code>, <code><a href="../reference/energypal_colors.html">energypal_colors()</a></code> and the discrete scales: labels the palette leaves without a colour are matched against the backup palettes in turn.</li>
+<li>New <code>backup_palette</code> argument in <code><a href="../reference/energypal_match.html">energypal_match()</a></code>, <code><a href="../reference/energypal_colors.html">energypal_colors()</a></code> and the discrete scales: labels the palette leaves without a colour are matched against the backup palettes in turn. The exact, canonical and alias stages run across the palette and its backups before the fuzzy and contains stages, so “Trade” finds the trade alias of <code>processes</code> rather than <code>Crude</code>.</li>
 <li>New <code><a href="../reference/energypal_show_nested.html">energypal_show_nested()</a></code> draws the tree of one or more discrete palettes: a column per level, a row per leaf. <code>ncol</code> cuts it between groups, and <code>link</code> adds the linked entries of another palette. An ordering applies within each level.</li>
 <li>
 <code><a href="../reference/energypal_show.html">energypal_show()</a></code> gains <code>layout = "rows"</code>: each discrete palette on rows of its own, a swatch per entry with the palette’s own label underneath; <code>ncol</code> sets the swatches in a row.</li>
 <li>The overview vignette is now <code><a href="../articles/energypal.html">vignette("energypal")</a></code>, the site’s Get started page.</li>
 <li>
 <code>processes</code>: the Electric Power group has the colour of electricity.</li>
-<li>New <code><a href="../reference/energypal_sort.html">energypal_sort()</a></code> returns data labels as a factor in the order of a palette ordering, which sets the stack order of a chart as well as the legend. The <code>order</code> argument of the scales arranges the legend only.</li>
+<li>New <code><a href="../reference/energypal_sort.html">energypal_sort()</a></code> returns data labels as a factor in the order of a palette ordering, which sets the stack order of a chart as well as the legend. The <code>order</code> argument of the scales arranges the legend only. With <code>backup_palette</code>, labels found in a backup follow those of the palette, in the backup’s ordering of the same name.</li>
+<li>
+<code>processes</code> has a <code>firmness</code> ordering of power processes that ends with storage, then trade; “imports” and “exports” are trade aliases.</li>
 <li>
 <code><a href="../reference/energypal_match.html">energypal_match()</a></code>: where entry names differ only in case, a label written exactly as one of them matches that one.</li>
 <li>New <code><a href="../reference/energypal_scale.html">energypal_scale()</a></code> returns a palette’s hierarchy, with its aliases, as a <code>NestedScale</code> of the nestedscales package (optional, in Suggests).</li>

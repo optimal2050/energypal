@@ -153,6 +153,8 @@ scale_color_energy_b(
   Optional character vector of palette names, consulted in turn for
   labels that `palette` leaves without a colour. See
   [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md).
+  With `order`, their labels follow those of `palette`, in the backup's
+  ordering of the same name.
 
 - guide, na.value, ...:
 

@@ -66,7 +66,14 @@ ordering does not reach, is placed last.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">energypal_sort</span><span class="op">(</span><span class="va">x</span>, <span class="va">order</span>, palette <span class="op">=</span> <span class="cn">NULL</span>, file <span class="op">=</span> <span class="cn">NULL</span>, direction <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">energypal_sort</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">order</span>,</span>
+<span>  palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  direction <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  backup_palette <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -95,6 +102,12 @@ property, a computed ordering, or a character vector of entry ids. See
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
 <dd><p><code>1</code> (default) or <code>-1</code> to reverse the order.</p></dd>
+
+
+<dt id="arg-backup-palette">backup_palette<a class="anchor" aria-label="anchor" href="#arg-backup-palette"></a></dt>
+<dd><p>Optional character vector of palette names, for labels
+<code>palette</code> leaves without a colour (see <code><a href="energypal_match.html">energypal_match()</a></code>). Their labels
+follow those of <code>palette</code>, in the backup's ordering of the same name.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -132,6 +145,12 @@ must not be used in calculations; see <code><a href="energypal_orders.html">ener
 <span class="r-in"><span>               order <span class="op">=</span> <span class="st">"cost_structure"</span>, palette <span class="op">=</span> <span class="st">"costs"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Fuel       Investment Fixed O&amp;M </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Levels: Investment Fixed O&amp;M Fuel</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># storage and trade are processes, stacked above the carriers</span></span></span>
+<span class="r-in"><span><span class="fu">energypal_sort</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Solar"</span>, <span class="st">"Imports"</span>, <span class="st">"Coal"</span>, <span class="st">"Battery"</span><span class="op">)</span>, <span class="st">"firmness"</span>,</span></span>
+<span class="r-in"><span>               backup_palette <span class="op">=</span> <span class="st">"processes"</span>, direction <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] Solar   Imports Coal    Battery</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels: Imports Battery Solar Coal</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

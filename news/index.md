@@ -44,7 +44,10 @@
   [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md),
   [`energypal_colors()`](https://optimal2050.github.io/energypal/reference/energypal_colors.md)
   and the discrete scales: labels the palette leaves without a colour
-  are matched against the backup palettes in turn.
+  are matched against the backup palettes in turn. The exact, canonical
+  and alias stages run across the palette and its backups before the
+  fuzzy and contains stages, so “Trade” finds the trade alias of
+  `processes` rather than `Crude`.
 - New
   [`energypal_show_nested()`](https://optimal2050.github.io/energypal/reference/energypal_show_nested.md)
   draws the tree of one or more discrete palettes: a column per level, a
@@ -63,7 +66,11 @@
   [`energypal_sort()`](https://optimal2050.github.io/energypal/reference/energypal_sort.md)
   returns data labels as a factor in the order of a palette ordering,
   which sets the stack order of a chart as well as the legend. The
-  `order` argument of the scales arranges the legend only.
+  `order` argument of the scales arranges the legend only. With
+  `backup_palette`, labels found in a backup follow those of the
+  palette, in the backup’s ordering of the same name.
+- `processes` has a `firmness` ordering of power processes that ends
+  with storage, then trade; “imports” and “exports” are trade aliases.
 - [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md):
   where entry names differ only in case, a label written exactly as one
   of them matches that one.
