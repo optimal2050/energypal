@@ -21,7 +21,7 @@ category, each with its types.
 ``` r
 
 library(energypal)
-energypal_show_nested("carriers", ncol = 2)
+energypal_show_nested("carriers", ncol = 1)
 ```
 
 ![](reference/figures/README-carriers-1.png)

@@ -37,9 +37,9 @@ pak::pak("optimal2050/energypal")
 
 A discrete palette is a tree. `carriers` holds the energy carriers by category, each with its types.
 
-```{r carriers, fig.height = 5.6, fig.width = 9}
+```{r carriers, fig.height = 10, fig.width = 9}
 library(energypal)
-energypal_show_nested("carriers", ncol = 2)
+energypal_show_nested("carriers", ncol = 1)
 ```
 
 `processes` holds power generation, transformation and transmission, and the sectors of final demand. A process has the colour of the carrier it runs on. The two palettes are the sides of an energy balance: `carriers` its columns, `processes` its rows.

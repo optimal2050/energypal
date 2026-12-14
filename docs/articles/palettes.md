@@ -141,8 +141,8 @@ for (nm in sources) describe(nm)
 `eia`
 
 **Source** EIA Annual Energy Outlook 2023, Fig. ES-1 “Energy consumption
-by source”  
-**URL** <https://www.eia.gov/outlooks/aeo/>  
+by source”\
+**URL** <https://www.eia.gov/outlooks/aeo/>\
 **Extends** `carriers`
 
 > **Licence** Public domain. A work of the U.S. federal government, not
@@ -155,8 +155,8 @@ by source”
 `epa_generation`
 
 **Source** EPA Power Profiler, fuel mix chart (eGRID generation resource
-mix)  
-**URL** <https://www.epa.gov/egrid/power-profiler>  
+mix)\
+**URL** <https://www.epa.gov/egrid/power-profiler>\
 **Extends** `carriers`
 
 > **Licence** Public domain. A work of the U.S. federal government, not
@@ -169,9 +169,9 @@ mix)
 `epa_ghg`
 
 **Source** EPA Inventory of U.S. Greenhouse Gas Emissions and Sinks, Ch.
-2 “Trends in Greenhouse Gas Emissions”  
+2 “Trends in Greenhouse Gas Emissions”\
 **URL**
-<https://www.epa.gov/ghgemissions/inventory-us-greenhouse-gas-emissions-and-sinks-1990-2021>  
+<https://www.epa.gov/ghgemissions/inventory-us-greenhouse-gas-emissions-and-sinks-1990-2021>\
 **Extends** `carriers`
 
 > **Licence** Public domain. A work of the U.S. federal government, not
@@ -184,9 +184,9 @@ mix)
 `ipcc`
 
 **Source** IPCC AR6 WGIII, Chapter 3, Fig. 3.8 “Energy Supply in
-Illustrative Pathways”  
+Illustrative Pathways”\
 **URL**
-<https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_Chapter03.pdf>  
+<https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_Chapter03.pdf>\
 **Extends** `carriers`
 
 > **Licence** IPCC material may be reproduced with acknowledgement of
@@ -203,8 +203,8 @@ Illustrative Pathways”
 
 `owid`
 
-**Source** Our World in Data, “Energy Mix” interactive charts  
-**URL** <https://ourworldindata.org/energy-mix>  
+**Source** Our World in Data, “Energy Mix” interactive charts\
+**URL** <https://ourworldindata.org/energy-mix>\
 **Extends** `carriers`
 
 > **Licence** CC BY 4.0
@@ -220,8 +220,8 @@ Illustrative Pathways”
 
 `pypsa`
 
-**Source** PyPSA-Eur `plotting.default.yaml` `tech_colors`  
-**URL** <https://github.com/PyPSA/pypsa-eur>  
+**Source** PyPSA-Eur `plotting.default.yaml` `tech_colors`\
+**URL** <https://github.com/PyPSA/pypsa-eur>\
 **Extends** `carriers`
 
 > **Licence** Colours reproduced from PyPSA-Eur’s plotting configuration
@@ -284,7 +284,7 @@ linked entries of another palette.
 `carriers`
 
 **Source** IPCC 2006 Guidelines, IEA World Energy Balances, EIA fuel
-categories  
+categories\
 **URL** <https://www.ipcc-nggip.iges.or.jp/public/2006gl/>
 
 > **Licence** Colours are energypal’s own, following IEA World Energy
@@ -305,7 +305,7 @@ energypal_show_nested("carriers", ncol = 2)
 `processes`
 
 **Source** IEA Energy Technology Perspectives, IPCC 2006 Guidelines
-(Vol.2 Energy)  
+(Vol.2 Energy)\
 **URL** <https://www.ipcc-nggip.iges.or.jp/public/2006gl/>
 
 > **Licence** Colours are energypal’s own, derived from the `carriers`
@@ -381,8 +381,8 @@ for (nm in continuous) {
 
 ### Global Solar Atlas GHI
 
-`solaratlas_ghi`: family `solaratlas`, measure `ghi`, unit `kWh/m2/yr`  
-28 stops, 27 breaks from 803 to 2702  
+`solaratlas_ghi`: family `solaratlas`, measure `ghi`, unit `kWh/m2/yr`\
+28 stops, 27 breaks from 803 to 2702\
 **Source** Global Solar Atlas 2.0 world GHI poster map
 (World_GHI_poster-map_1500x800mm-300dpi)
 
@@ -402,8 +402,8 @@ for (nm in continuous) {
 ### Global Solar Atlas PV output
 
 `solaratlas_pvout`: family `solaratlas`, measure `pvout`, unit
-`kWh/kWp`  
-24 stops, 23 breaks from 600 to 2400  
+`kWh/kWp`\
+24 stops, 23 breaks from 600 to 2400\
 **Source** Global Solar Atlas 2.0 world PVOUT poster map
 (World_PVOUT_poster-map_1500x800mm-300dpi)
 
@@ -422,8 +422,8 @@ for (nm in continuous) {
 
 ### Global Wind Atlas mean wind speed (approximation)
 
-`windatlas_speed`: family `windatlas`, measure `speed`, unit `m/s`  
-31 stops, 30 breaks from 2.5 to 17  
+`windatlas_speed`: family `windatlas`, measure `speed`, unit `m/s`\
+31 stops, 30 breaks from 2.5 to 17\
 **Source** Approximation. Derived from an earlier version of the Global
 Wind Atlas for the merra2ools package (c. 2020); values recovered by
 sampling that package’s figure legend, the defining object
