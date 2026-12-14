@@ -1,10 +1,15 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://optimal2050.github.io/energypal/404.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/AGENTS.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/CONTRIBUTING.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/LICENSE.html</loc></url>
-<url><loc>https://optimal2050.github.io/energypal/articles/getting-started.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/articles/cheatsheet-energypal.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/articles/cheatsheet-palettes.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/articles/energypal.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/articles/index.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/articles/palettes.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/authors.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/copilot-instructions.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/index.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/news/index.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal.html</loc></url>
@@ -15,7 +20,10 @@
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal_match.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal_orders.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal_register.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/reference/energypal_scale.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal_show.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/reference/energypal_show_nested.html</loc></url>
+<url><loc>https://optimal2050.github.io/energypal/reference/energypal_sort.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal_spec.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal_table.html</loc></url>
 <url><loc>https://optimal2050.github.io/energypal/reference/energypal_validate.html</loc></url>

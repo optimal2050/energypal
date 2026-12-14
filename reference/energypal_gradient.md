@@ -35,7 +35,7 @@ energypal_gradient(
 - along:
 
   What to vary: `"lightness"` (default) or `"chroma"`. Hue is never
-  varied — it is what makes the colour recognisable as that carrier.
+  varied, because it identifies the carrier.
 
 ## Value
 
@@ -65,8 +65,8 @@ share a carrier.
 ## Examples
 
 ``` r
-# bright colours no longer collapse
-energypal_gradient("#FFD700", n = 5)   # nuclear yellow
+# bright and dark colours both yield distinct shades
+energypal_gradient("#FFD700", n = 5)   # solar yellow
 #> [1] "#DCB400" "#ECC400" "#FDD500" "#FFE52E" "#FFF648"
 energypal_gradient("#2C2C2C", n = 5)   # coal near-black
 #> [1] "#141414" "#202020" "#2C2C2C" "#393939" "#464646"

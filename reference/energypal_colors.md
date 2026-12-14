@@ -1,9 +1,9 @@
 # Colours for a vector of data labels
 
-Maps the source labels in your data straight to colours, resolving them
-against a palette with
+Maps the source labels of a dataset to colours, resolving them against a
+palette with
 [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md).
-Labels that cannot be resolved get `unmapped_color`.
+Labels that cannot be resolved receive `unmapped_color`.
 
 ## Usage
 
@@ -19,7 +19,8 @@ energypal_colors(
   warn = TRUE,
   gradient = FALSE,
   spread = 0.1,
-  along = c("lightness", "chroma")
+  along = c("lightness", "chroma"),
+  backup_palette = NULL
 )
 
 energypal_colours(
@@ -33,7 +34,8 @@ energypal_colours(
   warn = TRUE,
   gradient = FALSE,
   spread = 0.1,
-  along = c("lightness", "chroma")
+  along = c("lightness", "chroma"),
+  backup_palette = NULL
 )
 ```
 
@@ -41,7 +43,7 @@ energypal_colours(
 
 - sources:
 
-  Character vector of labels from your data. Repeats are allowed; the
+  Character vector of labels from the data. Repeats are allowed; the
   result has one row per distinct label.
 
 - palette:
@@ -66,7 +68,9 @@ energypal_colours(
 - case_sensitive:
 
   Logical; if `TRUE` the exact stage respects case (default `FALSE`).
-  Later stages are case-insensitive by construction.
+  Later stages are case-insensitive by construction. Where entry names
+  differ only in case, a label written exactly as one of them matches
+  that one either way.
 
 - max_distance:
 
@@ -83,14 +87,20 @@ energypal_colours(
   Logical; when several labels resolve to the *same* carrier, spread
   them into distinct shades of that carrier's colour instead of drawing
   them identically (default `FALSE`). Grouping is by resolved carrier,
-  not by colour, so two carriers that happen to share a hex stay
-  separate.
+  not by colour, so two carriers with the same hex code stay separate.
 
 - spread, along:
 
   Passed to
   [`energypal_gradient()`](https://optimal2050.github.io/energypal/reference/energypal_gradient.md)
   when `gradient = TRUE`.
+
+- backup_palette:
+
+  Optional character vector of palette names. A label that `palette`
+  leaves without a colour, because it does not publish the entry or does
+  not resolve the label, is matched against each of these in turn, and
+  the first colour found is used.
 
 ## Value
 
@@ -111,12 +121,12 @@ for the palette.
 ``` r
 energypal_colors(c("Coal", "Natural Gas", "Solar", "Wind"))
 #>        Coal Natural Gas       Solar        Wind 
-#>   "#2C2C2C"   "#4682B4"   "#FFA500"   "#87CEEB" 
+#>   "#4A5560"   "#4682B4"   "#FFD700"   "#87CEEB" 
 
-# messy labels resolve too
+# labels in other spellings resolve as well
 energypal_colors(c("coal power", "nat gas", "solar pv", "COAL1"))
 #> coal power    nat gas   solar pv      COAL1 
-#>  "#2C2C2C"  "#4682B4"  "#FFA500"  "#2C2C2C" 
+#>  "#4A5560"  "#4682B4"  "#FFD700"  "#4A5560" 
 
 # a different published palette, same labels
 energypal_colors(c("Coal", "Natural Gas"), palette = "ipcc")
@@ -126,10 +136,16 @@ energypal_colors(c("Coal", "Natural Gas"), palette = "ipcc")
 # several series per carrier: three coal shades, one solar
 energypal_colors(c("COAL1", "COAL2", "COAL3", "SOLAR_NY"), gradient = TRUE)
 #>     COAL1     COAL2     COAL3  SOLAR_NY 
-#> "#141414" "#2C2C2C" "#464646" "#FFA500" 
+#> "#303A45" "#4A5560" "#66717D" "#FFD700" 
 
-# anything unresolved is visibly grey rather than silently wrong
+# an unresolved label receives the fallback grey
 energypal_colors(c("Coal", "Flux Capacitor"))
 #>           Coal Flux Capacitor 
-#>      "#2C2C2C"      "#999999" 
+#>      "#4A5560"      "#999999" 
+
+# wind and solar from the default palette, where the first publishes none
+energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
+                 backup_palette = "carriers")
+#>      Coal      Wind     Solar 
+#> "#2E2E2E" "#87CEEB" "#FFD700" 
 ```

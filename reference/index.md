@@ -10,8 +10,12 @@ Getting colours out of a palette, and finding out what is available.
   : Available energy palettes
 - [`energypal_show()`](https://optimal2050.github.io/energypal/reference/energypal_show.md)
   : Plot energy palettes
+- [`energypal_show_nested()`](https://optimal2050.github.io/energypal/reference/energypal_show_nested.md)
+  : Plot the hierarchy of energy palettes
 - [`energypal_table()`](https://optimal2050.github.io/energypal/reference/energypal_table.md)
   : Flatten a palette into a table
+- [`energypal_scale()`](https://optimal2050.github.io/energypal/reference/energypal_scale.md)
+  : A palette's hierarchy as a nested scale
 
 ## Matching data labels
 
@@ -30,6 +34,8 @@ not model inputs.
 
 - [`energypal_orders()`](https://optimal2050.github.io/energypal/reference/energypal_orders.md)
   : Orderings available for a palette
+- [`energypal_sort()`](https://optimal2050.github.io/energypal/reference/energypal_sort.md)
+  : Order data labels by a palette ordering
 
 ## ggplot2 scales
 
