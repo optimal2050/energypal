@@ -1,0 +1,5 @@
+meta:
+  name: circ_a
+  extends: circ_b
+colors:
+  X: "#000000"

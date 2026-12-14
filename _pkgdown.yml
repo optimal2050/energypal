@@ -87,7 +87,12 @@ articles:
 navbar:
   structure:
     left: [intro, reference, cheatsheets, articles, news]
+    right: [search, python, github, lightswitch]
   components:
+    # the Python binding's site, built beside this one under python/
+    python:
+      text: Python
+      href: python/
     cheatsheets:
       text: Cheat sheets
       menu:

@@ -1,0 +1,18 @@
+meta:
+  name: bad
+  license: "CC BY 4.0"
+  family: fam
+  extends: nowhere
+orders:
+  o1:
+    _source: x
+properties:
+  p1:
+    _unit: x
+colors:
+  Coal: "octarine"
+  Gas:
+    _color: "#12345"
+    _taxonomy_source: "not a colour"
+    subtypes:
+      Wet: "blue"

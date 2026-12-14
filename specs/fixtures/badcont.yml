@@ -1,0 +1,7 @@
+meta:
+  name: badcont
+breaks: [3, 1, 1, 2]
+colors:
+  - "#000000"
+  - "red"
+  - "#FFFFFF"

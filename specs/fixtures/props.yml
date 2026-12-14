@@ -1,0 +1,40 @@
+meta:
+  name: props
+  license: Own colours.
+orders:
+  bare: [Gas, Coal]
+  curated:
+    _note: Presentation only.
+    _order: [Wind, Coal]
+properties:
+  intensity:
+    _note: Presentation only.
+    _source: made up
+    _unit: g/kWh
+colors:
+  Fossil:
+    _color: "#333333"
+    _intensity: 800
+    Coal:
+      _color: "#000000"
+      _intensity: 900
+      subtypes:
+        Hard: "#111111"
+        Soft: "#222222"
+    Gas:
+      _color: "#4682B4"
+      _intensity: 450
+      _origin: well
+    Peat:
+      _color: "#444444"
+      subtypes:
+        Sod: "#555555"
+  Renewable:
+    _color: "#00AA00"
+    Wind:
+      _color: "#87CEEB"
+      _intensity: 11
+      _origin: air
+    Solar:
+      _color: "#FFA500"
+      _intensity: 41

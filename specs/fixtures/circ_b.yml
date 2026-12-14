@@ -1,0 +1,5 @@
+meta:
+  name: circ_b
+  extends: circ_a
+colors:
+  Y: "#FFFFFF"

@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "energypal"
+dynamic = ["version"]
+description = "Energy-focused colour palettes: YAML palette hierarchies, a label matcher, and colour gradients"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+keywords = ["colour palettes", "energy", "visualisation", "matplotlib", "energy carriers"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
+authors = [{ name = "Oleg Lugovoy", email = "olugovoy@optimalsolution.dev" }]
+dependencies = [
+  "pyarrow>=14",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+nested = ["nestedscales>=0.3.0"]
+plot = ["matplotlib>=3.7"]
+docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5", "mkdocstrings[python]>=0.26"]
+
+[project.urls]
+Homepage = "https://github.com/optimal2050/energypal"
+Documentation = "https://optimal2050.github.io/energypal/python/"
+Repository = "https://github.com/optimal2050/energypal"
+Issues = "https://github.com/optimal2050/energypal/issues"
+
+[tool.hatch.version]
+path = "src/energypal/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/energypal"]
+
+# The palettes are the R package's; hatch_build.py copies them into the wheel
+# and the source archive.
+[tool.hatch.build.hooks.custom]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/.venv", "/docs", "/mkdocs.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error::energypal.EnergypalWarning"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# Messages are ported verbatim from R sprintf() calls, so %-formatting stays.
+ignore = ["UP031"]

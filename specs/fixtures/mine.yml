@@ -1,0 +1,14 @@
+# extends carriers: a bare colour over a full node, a map override that adds
+# aliases, a subtype override, and a new top-level entry
+meta:
+  name: mine
+  title: "Mine: a report palette"
+  license: Own colours.
+  extends: carriers
+colors:
+  FossilCoal: "#111111"
+  FossilGas:
+    _color: "#0000FF"
+    _aliases: [methane gas, town gas]
+  Lignite: "#777777"
+  Hydrogen2: "#00FFFF"

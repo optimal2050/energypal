@@ -1,0 +1,8 @@
+meta:
+  name: cont
+breaks: [1, 2, 3]
+colors:
+  - "#000000"
+  - "#FF0000"
+  - "#FFFF00"
+  - "#FFFFFF"

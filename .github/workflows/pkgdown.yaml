@@ -38,6 +38,18 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
+      # The Python site goes under python/ of the same site, after pkgdown
+      # (which clears docs/) and before the deploy.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build Python site
+        run: |
+          python -m pip install -e "python[docs]"
+          python tools/site/python_reference.py
+          cd python && python -m mkdocs build --clean --quiet
+
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0

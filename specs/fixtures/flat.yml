@@ -1,0 +1,12 @@
+meta:
+  name: flat
+colors:
+  Coal: "#000000"
+  Gas: "#4682B4"
+  Wind:
+    _color: "#87CEEB"
+    _short: W
+    _aliases: [onshore wind, offshore wind]
+  Solar: "#FFA500"
+  Unknown:
+    _short: unk
