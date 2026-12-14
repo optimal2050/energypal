@@ -238,11 +238,15 @@ def _show_rows(names: list[str], pals: list, ncol: int | None) -> Any:
             longest = max(len(ln) for ln in lines)
             ax.text(j + 0.5, y1 + 0.03, "\n".join(lines), ha="center", va="top",
                     fontsize=8 * min(1, chars / longest))
-        if head:
-            ticks.append(((y0 + y1) / 2, names[p]))
+        # a palette longer than a row: mark its further rows as its own
+        ticks.append(((y0 + y1) / 2, names[p] if head else "(cont.)", head))
         y = y1 + room
     ax.set_yticks([t[0] for t in ticks])
     ax.set_yticklabels([t[1] for t in ticks], fontsize=9)
+    for lab, (_, _, head) in zip(ax.get_yticklabels(), ticks, strict=True):
+        if not head:
+            lab.set_fontsize(8)
+            lab.set_color("0.45")
     return fig
 
 

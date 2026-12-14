@@ -557,6 +557,10 @@ energypal_show_nested <- function(palette = NULL, order = NULL, direction = 1,
     if (rows[[r]]$head) {
       graphics::mtext(names(pals)[rows[[r]]$pal], side = 2, at = (y0 + y1) / 2,
                       las = 1, line = 0.3, cex = 0.85)
+    } else {
+      # a palette longer than a row: mark its further rows as its own
+      graphics::mtext("(cont.)", side = 2, at = (y0 + y1) / 2,
+                      las = 1, line = 0.3, cex = 0.75, col = "grey45")
     }
     y <- y1 + under[r]
   }

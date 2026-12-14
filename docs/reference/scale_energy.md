@@ -20,6 +20,7 @@ scale_fill_energy(
   gradient = FALSE,
   backup_palette = NULL,
   guide = "legend",
+  adjust = NULL,
   ...
 )
 
@@ -33,6 +34,7 @@ scale_colour_energy(
   gradient = FALSE,
   backup_palette = NULL,
   guide = "legend",
+  adjust = NULL,
   ...
 )
 
@@ -46,6 +48,7 @@ scale_color_energy(
   gradient = FALSE,
   backup_palette = NULL,
   guide = "legend",
+  adjust = NULL,
   ...
 )
 
@@ -54,6 +57,7 @@ scale_fill_energy_c(
   file = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -62,6 +66,7 @@ scale_colour_energy_c(
   file = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -70,6 +75,7 @@ scale_color_energy_c(
   file = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -79,6 +85,7 @@ scale_fill_energy_b(
   breaks = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -88,6 +95,7 @@ scale_colour_energy_b(
   breaks = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 
@@ -97,6 +105,7 @@ scale_color_energy_b(
   breaks = NULL,
   direction = 1,
   na.value = "grey50",
+  adjust = NULL,
   ...
 )
 ```
@@ -153,10 +162,23 @@ scale_color_energy_b(
   Optional character vector of palette names, consulted in turn for
   labels that `palette` leaves without a colour. See
   [`energypal_match()`](https://optimal2050.github.io/energypal/reference/energypal_match.md).
+  With `order`, their labels follow those of `palette`, in the backup's
+  ordering of the same name.
 
 - guide, na.value, ...:
 
   Passed to the underlying ggplot2 scale.
+
+- adjust:
+
+  Optional list with `chroma` and/or `lightness`, applied to the scale's
+  colours by
+  [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md):
+  the resolved colours of the discrete scales, the stops of the `_c()`
+  and `_b()` variants. `NULL` (default) uses the `energypal.adjust`
+  option, read when the scale is made;
+  [`list()`](https://rdrr.io/r/base/list.html) turns it off. See
+  [`energypal_colors()`](https://optimal2050.github.io/energypal/reference/energypal_colors.md).
 
 - breaks:
 

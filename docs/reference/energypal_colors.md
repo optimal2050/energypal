@@ -20,7 +20,8 @@ energypal_colors(
   gradient = FALSE,
   spread = 0.1,
   along = c("lightness", "chroma"),
-  backup_palette = NULL
+  backup_palette = NULL,
+  adjust = NULL
 )
 
 energypal_colours(
@@ -35,7 +36,8 @@ energypal_colours(
   gradient = FALSE,
   spread = 0.1,
   along = c("lightness", "chroma"),
-  backup_palette = NULL
+  backup_palette = NULL,
+  adjust = NULL
 )
 ```
 
@@ -100,7 +102,21 @@ energypal_colours(
   Optional character vector of palette names. A label that `palette`
   leaves without a colour, because it does not publish the entry or does
   not resolve the label, is matched against each of these in turn, and
-  the first colour found is used.
+  the first colour found is used. The exact, canonical and alias stages
+  run across `palette` and every backup before the fuzzy and contains
+  stages, so an alias in a backup wins over a near spelling in
+  `palette`.
+
+- adjust:
+
+  Optional list with `chroma` and/or `lightness`, passed to
+  [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md)
+  for the resolved colours, after any gradient. `unmapped_color` is left
+  as given. `NULL` (default) uses the `energypal.adjust` option, so
+  `options(energypal.adjust = list(chroma = 1.25))` applies one
+  adjustment to every chart of a session;
+  [`list()`](https://rdrr.io/r/base/list.html) turns it off for one
+  call. The palette files are not changed.
 
 ## Value
 
@@ -113,6 +129,8 @@ named by the input labels.
 to see how each label was resolved,
 [`energypal_gradient()`](https://optimal2050.github.io/energypal/reference/energypal_gradient.md)
 for the shading itself,
+[`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md)
+for chroma and lightness,
 [`energypal()`](https://optimal2050.github.io/energypal/reference/energypal.md)
 for the palette.
 
@@ -148,4 +166,8 @@ energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
                  backup_palette = "carriers")
 #>      Coal      Wind     Solar 
 #> "#2E2E2E" "#87CEEB" "#FFD700" 
+
+# more vivid colours, the palette itself unchanged
+energypal_colors(c("Coal", "Natural Gas", "Wind"), adjust = list(chroma = 1.25))
+#> Error in energypal_colors(c("Coal", "Natural Gas", "Wind"), adjust = list(chroma = 1.25)): unused argument (adjust = list(chroma = 1.25))
 ```

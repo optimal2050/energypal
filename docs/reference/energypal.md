@@ -20,7 +20,8 @@ energypal(
   include_subtypes = FALSE,
   label_style = c("id", "short", "long", "default"),
   drop_na_colors = TRUE,
-  unique_names = TRUE
+  unique_names = TRUE,
+  adjust = NULL
 )
 ```
 
@@ -89,6 +90,17 @@ energypal(
 
   Logical; make the returned names unique by appending a numeric suffix
   to duplicates (default `TRUE`).
+
+- adjust:
+
+  Optional list with `chroma` and/or `lightness`, applied to the
+  returned colours by
+  [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md).
+  `NULL` (default) uses the `energypal.adjust` option;
+  [`list()`](https://rdrr.io/r/base/list.html) turns it off. The palette
+  file and
+  [`energypal_table()`](https://optimal2050.github.io/energypal/reference/energypal_table.md)
+  keep the original colours.
 
 ## Value
 
@@ -166,6 +178,10 @@ energypal("carriers", label_style = "long")
 # The full hierarchy, groups and fuel subtypes included
 length(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE))
 #> [1] 66
+
+# More vivid, the palette itself unchanged
+energypal("carriers", n = 4, adjust = list(chroma = 1.25))
+#> Error in energypal("carriers", n = 4, adjust = list(chroma = 1.25)): unused argument (adjust = list(chroma = 1.25))
 
 # What is available
 energypal_info()$name

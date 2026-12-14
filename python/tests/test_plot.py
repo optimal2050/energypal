@@ -117,7 +117,8 @@ def test_palettes_can_be_drawn_on_rows_of_their_own():
     assert len(ax.patches) == n and len(ax.texts) == n
     texts = [t.get_text().replace("\n", " ") for t in ax.texts]
     assert "Petroleum" in texts and "Onshore Wind" in texts
-    assert [t.get_text() for t in ax.get_yticklabels()] == ["eia", "pypsa"]
+    # pypsa is longer than a row; its second row is marked as a continuation
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["eia", "pypsa", "(cont.)"]
     one = ep.energypal_show("eia", layout="rows", ncol=4, label_style="id")
     assert [t.get_text() for t in one.axes[0].texts][:2] == ["FossilCoal", "FossilOil"]
     with pytest.raises(ep.EnergypalError):
