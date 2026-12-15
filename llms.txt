@@ -1,5 +1,7 @@
 # energypal
 
+Documentation: <https://optimal2050.github.io/energypal/>
+
 energypal provides colour palettes for energy data, following the
 conventions of published reports, and a matcher that resolves the labels
 of a dataset to palette entries. Each palette is a YAML file with its
