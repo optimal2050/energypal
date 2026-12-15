@@ -14,13 +14,13 @@ Description: Curated colour palettes and source-matching functions for
     energy-related data visualisation. Palettes are specified as YAML files
     describing a hierarchy of energy carriers and technologies, alongside
     variants approximating the colour conventions of energy publications from
-    the EIA, EPA, IPCC and Our World in Data and of the PyPSA-Eur model's
+    the EIA, EPA, IPCC and Our World in Data and of the 'PyPSA-Eur' model's
     plotting configuration, and continuous scales extracted from the Global
-    Wind Atlas and Global Solar Atlas poster maps. A multi-stage matcher
+    Wind Atlas and Global Solar Atlas poster maps. Multi-stage matching
     resolves the messy source labels found in real datasets to the canonical
     hierarchy, and 'ggplot2' scale functions apply the result to fuel-mix
-    charts and other energy sector graphics. Each palette carries its
-    own provenance and licence terms. Users can supply their own palette files.
+    charts and other energy sector graphics. Each palette carries its own
+    provenance and licence terms. Users can supply their own palette files.
 License: Apache License (== 2)
 Copyright: See file inst/NOTICE for the terms of the third-party palette
     colours and the owid_energy_mix data.

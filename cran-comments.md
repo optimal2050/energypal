@@ -14,6 +14,7 @@ New submission
 ## Test environments
 
 * local Windows 11, R 4.6.2
+* win-builder: R-devel (2026-12-14 r91093 ucrt)
 * GitHub Actions: ubuntu-latest (devel, release, oldrel-1), macOS-latest
   (release), windows-latest (release)
 
