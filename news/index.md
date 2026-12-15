@@ -1,7 +1,28 @@
 # Changelog
 
-## energypal (development version)
+## energypal 0.2.0
 
+- New
+  [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md)
+  scales the chroma and shifts the lightness of colours, hue fixed,
+  capped inside the sRGB gamut.
+  [`energypal()`](https://optimal2050.github.io/energypal/reference/energypal.md),
+  [`energypal_colors()`](https://optimal2050.github.io/energypal/reference/energypal_colors.md),
+  all `scale_*_energy*()` scales,
+  [`energypal_show()`](https://optimal2050.github.io/energypal/reference/energypal_show.md)
+  and
+  [`energypal_show_nested()`](https://optimal2050.github.io/energypal/reference/energypal_show_nested.md)
+  take an `adjust` argument, and the `energypal.adjust` option sets one
+  for a whole session, e.g.
+  `options(energypal.adjust = list(chroma = 1.25))`. The palette files
+  and
+  [`energypal_table()`](https://optimal2050.github.io/energypal/reference/energypal_table.md)
+  keep the original colours.
+- [`energypal_gradient()`](https://optimal2050.github.io/energypal/reference/energypal_gradient.md):
+  a shade outside the sRGB gamut has its chroma lowered to fit, at the
+  same lightness and hue, instead of each channel clipped. Light shades
+  of saturated colours keep their hue (pale blues drifted by up to 35
+  degrees); about one shade in five changes.
 - New `pypsa` palette: the PyPSA-Eur carrier colours (onwind,
   offwind-ac/dc/float, solar, solar-hsat, CCGT, …) reproduced from the
   workflow’s plotting configuration, with a `dispatch` stacking order;

@@ -613,7 +613,7 @@ groups the labels by the carrier each resolves to.
 energypal_colors(c("Coal_1", "Coal_2", "Coal_3", "Wind_N", "Wind_S", "Solar_1"),
                  gradient = TRUE, warn = FALSE)
 #>    Coal_1    Coal_2    Coal_3    Wind_N    Wind_S   Solar_1 
-#> "#303A45" "#4A5560" "#66717D" "#67AECA" "#A7EFFF" "#FFD700"
+#> "#303A45" "#4A5560" "#66717D" "#67AECA" "#BDEBFF" "#FFD700"
 ```
 
 Grouping by the resolved carrier, not by colour, matters where two

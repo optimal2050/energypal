@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,8 +51,11 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="energypal-development-version">energypal (development version)<a class="anchor" aria-label="anchor" href="#energypal-development-version"></a></h2>
-<ul><li>New <code>pypsa</code> palette: the PyPSA-Eur carrier colours (onwind, offwind-ac/dc/float, solar, solar-hsat, CCGT, …) reproduced from the workflow’s plotting configuration, with a <code>dispatch</code> stacking order; extends the <code>carriers</code> taxonomy.</li>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="energypal-020">energypal 0.2.0<a class="anchor" aria-label="anchor" href="#energypal-020"></a></h2>
+<ul><li>New <code><a href="../reference/energypal_adjust.html">energypal_adjust()</a></code> scales the chroma and shifts the lightness of colours, hue fixed, capped inside the sRGB gamut. <code><a href="../reference/energypal.html">energypal()</a></code>, <code><a href="../reference/energypal_colors.html">energypal_colors()</a></code>, all <code>scale_*_energy*()</code> scales, <code><a href="../reference/energypal_show.html">energypal_show()</a></code> and <code><a href="../reference/energypal_show_nested.html">energypal_show_nested()</a></code> take an <code>adjust</code> argument, and the <code>energypal.adjust</code> option sets one for a whole session, e.g. <code>options(energypal.adjust = list(chroma = 1.25))</code>. The palette files and <code><a href="../reference/energypal_table.html">energypal_table()</a></code> keep the original colours.</li>
+<li>
+<code><a href="../reference/energypal_gradient.html">energypal_gradient()</a></code>: a shade outside the sRGB gamut has its chroma lowered to fit, at the same lightness and hue, instead of each channel clipped. Light shades of saturated colours keep their hue (pale blues drifted by up to 35 degrees); about one shade in five changes.</li>
+<li>New <code>pypsa</code> palette: the PyPSA-Eur carrier colours (onwind, offwind-ac/dc/float, solar, solar-hsat, CCGT, …) reproduced from the workflow’s plotting configuration, with a <code>dispatch</code> stacking order; extends the <code>carriers</code> taxonomy.</li>
 <li>The <code>technologies</code> palette is renamed <code>processes</code>. It holds power generation, transformation and transmission, and the sectors of final demand with their branches. Each process names its carrier (<code>carrier</code> column) and has its colour.</li>
 <li>
 <code>carriers</code>: a resource is one entry, and plant and reactor types are in <code>processes</code> only. Storage and trade are no longer carriers. Hydrogen derivatives and synthetic fuels are one carrier.</li>

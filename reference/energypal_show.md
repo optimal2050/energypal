@@ -18,7 +18,8 @@ energypal_show(
   include_subtypes = FALSE,
   show_hex = TRUE,
   layout = c("auto", "rows"),
-  ncol = NULL
+  ncol = NULL,
+  adjust = NULL
 )
 ```
 
@@ -66,6 +67,15 @@ energypal_show(
   With `layout = "rows"`, the number of swatches in a row; a palette
   with more entries continues on further rows. `NULL` (default) takes as
   many as fit at a readable width.
+
+- adjust:
+
+  Optional list with `chroma` and/or `lightness`, applied to the colours
+  drawn by
+  [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md).
+  `NULL` (default) uses the `energypal.adjust` option;
+  [`list()`](https://rdrr.io/r/base/list.html) shows the palette as
+  published.
 
 ## Value
 

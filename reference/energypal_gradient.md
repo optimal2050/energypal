@@ -49,12 +49,10 @@ whether the colour is near-black coal or bright yellow nuclear. The base
 colour is always among the results when `n` is odd.
 
 Hue is held fixed, which is what keeps the shades reading as one
-carrier. Colours already close to the edge of the sRGB gamut are the
-exception: making them lighter pushes them outside it, and the clip back
-into sRGB rotates the hue slightly. Across the built-in palettes the
-typical rotation is under two degrees, with pale saturated blues the
-worst at around thirty. Proper gamut mapping is planned but not
-implemented.
+carrier. A shade that would fall outside the sRGB gamut, as a lighter
+shade of a saturated colour does, has its chroma lowered until it fits,
+at the same lightness and hue, rather than each channel clipped, which
+would rotate the hue.
 
 ## See also
 
@@ -67,7 +65,7 @@ share a carrier.
 ``` r
 # bright and dark colours both yield distinct shades
 energypal_gradient("#FFD700", n = 5)   # solar yellow
-#> [1] "#DCB400" "#ECC400" "#FDD500" "#FFE52E" "#FFF648"
+#> [1] "#D7B506" "#E9C507" "#FCD508" "#FFE88E" "#FFF9E0"
 energypal_gradient("#2C2C2C", n = 5)   # coal near-black
 #> [1] "#141414" "#202020" "#2C2C2C" "#393939" "#464646"
 

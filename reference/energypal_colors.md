@@ -20,7 +20,8 @@ energypal_colors(
   gradient = FALSE,
   spread = 0.1,
   along = c("lightness", "chroma"),
-  backup_palette = NULL
+  backup_palette = NULL,
+  adjust = NULL
 )
 
 energypal_colours(
@@ -35,7 +36,8 @@ energypal_colours(
   gradient = FALSE,
   spread = 0.1,
   along = c("lightness", "chroma"),
-  backup_palette = NULL
+  backup_palette = NULL,
+  adjust = NULL
 )
 ```
 
@@ -105,6 +107,17 @@ energypal_colours(
   stages, so an alias in a backup wins over a near spelling in
   `palette`.
 
+- adjust:
+
+  Optional list with `chroma` and/or `lightness`, passed to
+  [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md)
+  for the resolved colours, after any gradient. `unmapped_color` is left
+  as given. `NULL` (default) uses the `energypal.adjust` option, so
+  `options(energypal.adjust = list(chroma = 1.25))` applies one
+  adjustment to every chart of a session;
+  [`list()`](https://rdrr.io/r/base/list.html) turns it off for one
+  call. The palette files are not changed.
+
 ## Value
 
 A character vector of colours, the same length and order as `sources`,
@@ -116,6 +129,8 @@ named by the input labels.
 to see how each label was resolved,
 [`energypal_gradient()`](https://optimal2050.github.io/energypal/reference/energypal_gradient.md)
 for the shading itself,
+[`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md)
+for chroma and lightness,
 [`energypal()`](https://optimal2050.github.io/energypal/reference/energypal.md)
 for the palette.
 
@@ -151,4 +166,9 @@ energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
                  backup_palette = "carriers")
 #>      Coal      Wind     Solar 
 #> "#2E2E2E" "#87CEEB" "#FFD700" 
+
+# more vivid colours, the palette itself unchanged
+energypal_colors(c("Coal", "Natural Gas", "Wind"), adjust = list(chroma = 1.25))
+#>        Coal Natural Gas        Wind 
+#>   "#475563"   "#3182C1"   "#73D0F5" 
 ```

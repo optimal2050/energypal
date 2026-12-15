@@ -19,7 +19,8 @@ energypal_show_nested(
   direction = 1,
   label_style = c("default", "id", "short", "long"),
   ncol = 1,
-  link = NULL
+  link = NULL,
+  adjust = NULL
 )
 ```
 
@@ -55,6 +56,15 @@ energypal_show_nested(
 
   Name of a palette whose linked entries are drawn in a last column, or
   `NULL` (default) for none.
+
+- adjust:
+
+  Optional list with `chroma` and/or `lightness`, applied to the colours
+  drawn by
+  [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md).
+  `NULL` (default) uses the `energypal.adjust` option;
+  [`list()`](https://rdrr.io/r/base/list.html) shows the palette as
+  published.
 
 ## Value
 

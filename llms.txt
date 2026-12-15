@@ -181,12 +181,15 @@ not model inputs.
   [`scale_color_energy_b()`](https://optimal2050.github.io/energypal/reference/scale_energy.md)
   : Energy colour scales for ggplot2
 
-## Shades
+## Shades and adjustment
 
-Distinguishing several series that resolve to the same carrier.
+Distinguishing several series that resolve to the same carrier, and
+making the resolved colours more vivid or muted.
 
 - [`energypal_gradient()`](https://optimal2050.github.io/energypal/reference/energypal_gradient.md)
   : Shades of a single colour
+- [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md)
+  : Adjust the chroma and lightness of colours
 
 ## Your own palettes
 

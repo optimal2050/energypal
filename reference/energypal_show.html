@@ -15,7 +15,7 @@ label the palette gives it underneath."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,7 +78,8 @@ label the palette gives it underneath.</p>
 <span>  include_subtypes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_hex <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"rows"</span><span class="op">)</span>,</span>
-<span>  ncol <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  ncol <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  adjust <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -126,6 +127,12 @@ its own, labelled in its own words.</p></dd>
 <dd><p>With <code>layout = "rows"</code>, the number of swatches in a row; a
 palette with more entries continues on further rows. <code>NULL</code> (default)
 takes as many as fit at a readable width.</p></dd>
+
+
+<dt id="arg-adjust">adjust<a class="anchor" aria-label="anchor" href="#arg-adjust"></a></dt>
+<dd><p>Optional list with <code>chroma</code> and/or <code>lightness</code>, applied to the
+colours drawn by <code><a href="energypal_adjust.html">energypal_adjust()</a></code>. <code>NULL</code> (default) uses the
+<code>energypal.adjust</code> option; <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> shows the palette as published.</p></dd>
 
 </dl></div>
     <div class="section level2">

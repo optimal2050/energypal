@@ -11,7 +11,7 @@ unmapped_color."><meta property="og:image" content="https://optimal2050.github.i
 
     <a class="navbar-brand me-2" href="../index.html">energypal</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,8 @@ palette with <code><a href="energypal_match.html">energypal_match()</a></code>. 
 <span>  gradient <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  spread <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  along <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lightness"</span>, <span class="st">"chroma"</span><span class="op">)</span>,</span>
-<span>  backup_palette <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  backup_palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  adjust <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">energypal_colours</span><span class="op">(</span></span>
@@ -90,7 +91,8 @@ palette with <code><a href="energypal_match.html">energypal_match()</a></code>. 
 <span>  gradient <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  spread <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  along <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lightness"</span>, <span class="st">"chroma"</span><span class="op">)</span>,</span>
-<span>  backup_palette <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  backup_palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  adjust <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -160,6 +162,14 @@ stages run across <code>palette</code> and every backup before the fuzzy and
 contains stages, so an alias in a backup wins over a near spelling in
 <code>palette</code>.</p></dd>
 
+
+<dt id="arg-adjust">adjust<a class="anchor" aria-label="anchor" href="#arg-adjust"></a></dt>
+<dd><p>Optional list with <code>chroma</code> and/or <code>lightness</code>, passed to
+<code><a href="energypal_adjust.html">energypal_adjust()</a></code> for the resolved colours, after any gradient.
+<code>unmapped_color</code> is left as given. <code>NULL</code> (default) uses the
+<code>energypal.adjust</code> option, so <code>options(energypal.adjust = list(chroma = 1.25))</code> applies one adjustment to every chart of a session; <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> turns
+it off for one call. The palette files are not changed.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -169,7 +179,8 @@ contains stages, so an alias in a backup wins over a near spelling in
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="energypal_match.html">energypal_match()</a></code> to see how each label was resolved,
-<code><a href="energypal_gradient.html">energypal_gradient()</a></code> for the shading itself, <code><a href="energypal.html">energypal()</a></code> for the palette.</p></div>
+<code><a href="energypal_gradient.html">energypal_gradient()</a></code> for the shading itself, <code><a href="energypal_adjust.html">energypal_adjust()</a></code> for
+chroma and lightness, <code><a href="energypal.html">energypal()</a></code> for the palette.</p></div>
     </div>
 
     <div class="section level2">
@@ -203,6 +214,11 @@ contains stages, so an alias in a backup wins over a near spelling in
 <span class="r-in"><span>                 backup_palette <span class="op">=</span> <span class="st">"carriers"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      Coal      Wind     Solar </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> "#2E2E2E" "#87CEEB" "#FFD700" </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># more vivid colours, the palette itself unchanged</span></span></span>
+<span class="r-in"><span><span class="fu">energypal_colors</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Coal"</span>, <span class="st">"Natural Gas"</span>, <span class="st">"Wind"</span><span class="op">)</span>, adjust <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chroma <span class="op">=</span> <span class="fl">1.25</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        Coal Natural Gas        Wind </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   "#475563"   "#3182C1"   "#73D0F5" </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

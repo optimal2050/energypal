@@ -449,14 +449,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../04-shades/" class="md-nav__link">
+      <a href="../04-shades-and-adjustment/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Shades
+    Shades and adjustment
   
 
     
@@ -1079,7 +1079,7 @@ indexing by a string returns the colour of the first entry of that name.</p>
 
 
 </h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">energypal_binned</span><span class="p">(</span><span class="n">palette</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'windatlas'</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">breaks</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">energypal_binned</span><span class="p">(</span><span class="n">palette</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'windatlas'</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">breaks</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">adjust</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
@@ -1087,7 +1087,8 @@ indexing by a string returns the colour of the first entry of that name.</p>
         <p>A continuous palette as <code>(cmap, norm)</code> for binned drawing: one declared
 colour per declared bin, whatever range the data spans. <code>breaks</code> defaults
 to the palette's own; values below the first and above the last take the
-first and last colour. Pass both to matplotlib: <code>cmap=cmap, norm=norm</code>.</p>
+first and last colour. Pass both to matplotlib: <code>cmap=cmap, norm=norm</code>.
+<code>adjust</code> is applied to the colours, as in <code>energypal()</code>.</p>
 
 
     </div>
@@ -1102,14 +1103,15 @@ first and last colour. Pass both to matplotlib: <code>cmap=cmap, norm=norm</code
 
 
 </h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">energypal_cmap</span><span class="p">(</span><span class="n">palette</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'windatlas'</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">256</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">energypal_cmap</span><span class="p">(</span><span class="n">palette</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'windatlas'</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">256</span><span class="p">,</span> <span class="n">adjust</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
         <p>A continuous palette as a matplotlib <code>LinearSegmentedColormap</code> of <code>n</code>
 levels, its stops evenly spaced. Interpolation between stops is
-matplotlib's (in RGB).</p>
+matplotlib's (in RGB). <code>adjust</code> is applied to the stops, as in
+<code>energypal()</code>.</p>
 
 
     </div>
@@ -1129,7 +1131,7 @@ matplotlib's (in RGB).</p>
   </span>
 
 </h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'energypal.palette'</span><span class="p">:</span> <span class="s1">'carriers'</span><span class="p">}</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'energypal.palette'</span><span class="p">:</span> <span class="s1">'carriers'</span><span class="p">,</span> <span class="s1">'energypal.adjust'</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
 </code></pre></div>
 
     <div class="doc doc-contents first">

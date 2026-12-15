@@ -2,38 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://optimal2050.github.io/energypal/python/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
          <loc>https://optimal2050.github.io/energypal/python/reference/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
          <loc>https://optimal2050.github.io/energypal/python/reference/01-palettes/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
          <loc>https://optimal2050.github.io/energypal/python/reference/02-matching-data-labels/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
          <loc>https://optimal2050.github.io/energypal/python/reference/03-ordering/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
-         <loc>https://optimal2050.github.io/energypal/python/reference/04-shades/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <loc>https://optimal2050.github.io/energypal/python/reference/04-shades-and-adjustment/</loc>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
          <loc>https://optimal2050.github.io/energypal/python/reference/05-your-own-palettes/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
          <loc>https://optimal2050.github.io/energypal/python/reference/06-data/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
     <url>
          <loc>https://optimal2050.github.io/energypal/python/reference/07-python-only/</loc>
-         <lastmod>2026-12-14</lastmod>
+         <lastmod>2026-12-15</lastmod>
     </url>
 </urlset>
