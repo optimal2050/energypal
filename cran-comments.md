@@ -7,14 +7,21 @@
 Maintainer: 'Oleg Lugovoy <olugovoy@optimalsolution.dev>'
 
 New submission
+
+Possibly misspelled words in DESCRIPTION:
+  EIA (18:9)
+  IPCC (18:19)
 ```
 
 * This is a new release, so the "New submission" note is expected.
+* EIA and IPCC are the acronyms of the agencies whose colour conventions the
+  palettes follow.
 
 ## Test environments
 
 * local Windows 11, R 4.6.2
 * win-builder: R-devel (2026-12-14 r91093 ucrt)
+* R-hub: linux (R-devel), ubuntu-release, macos-arm64 (R-devel)
 * GitHub Actions: ubuntu-latest (devel, release, oldrel-1), macOS-latest
   (release), windows-latest (release)
 
