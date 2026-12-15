@@ -14,7 +14,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# energypal <img src="man/figures/logo.png" align="right" height="139" alt="" />
+# energypal <a href="https://optimal2050.github.io/energypal/"><img src="man/figures/logo.png" align="right" height="139" alt="energypal website" /></a>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/optimal2050/energypal/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/optimal2050/energypal/actions/workflows/R-CMD-check.yaml)
@@ -22,6 +22,8 @@ knitr::opts_chunk$set(
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 <!-- badges: end -->
+
+Documentation: <https://optimal2050.github.io/energypal/>
 
 energypal provides colour palettes for energy data, following the conventions of published reports, and a matcher that resolves the labels of a dataset to palette entries. Each palette is a YAML file with its colours, labels, aliases, orderings and provenance.
 

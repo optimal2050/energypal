@@ -16,8 +16,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Energy-Focused Color Palettes for Data Visualization">
-<meta name="description" content="Curated colour palettes and source-matching functions for energy-related data visualisation. Palettes are specified as YAML files describing a hierarchy of energy carriers and technologies, alongside variants approximating the colour conventions of energy publications from the EIA, EPA, IPCC and Our World in Data and of the PyPSA-Eur models plotting configuration, and continuous scales extracted from the Global Wind Atlas and Global Solar Atlas poster maps. A multi-stage matcher resolves the messy source labels found in real datasets to the canonical hierarchy, and ggplot2' scale functions apply the result to fuel-mix charts and other energy sector graphics. Each palette carries its own provenance and licence terms. Users can supply their own palette files.">
-<meta property="og:description" content="Curated colour palettes and source-matching functions for energy-related data visualisation. Palettes are specified as YAML files describing a hierarchy of energy carriers and technologies, alongside variants approximating the colour conventions of energy publications from the EIA, EPA, IPCC and Our World in Data and of the PyPSA-Eur models plotting configuration, and continuous scales extracted from the Global Wind Atlas and Global Solar Atlas poster maps. A multi-stage matcher resolves the messy source labels found in real datasets to the canonical hierarchy, and ggplot2' scale functions apply the result to fuel-mix charts and other energy sector graphics. Each palette carries its own provenance and licence terms. Users can supply their own palette files.">
+<meta name="description" content="Curated colour palettes and source-matching functions for energy-related data visualisation. Palettes are specified as YAML files describing a hierarchy of energy carriers and technologies, alongside variants approximating the colour conventions of energy publications from the EIA, EPA, IPCC and Our World in Data and of the PyPSA-Eur models plotting configuration, and continuous scales extracted from the Global Wind Atlas and Global Solar Atlas poster maps. Multi-stage matching resolves the messy source labels found in real datasets to the canonical hierarchy, and ggplot2' scale functions apply the result to fuel-mix charts and other energy sector graphics. Each palette carries its own provenance and licence terms. Users can supply their own palette files.">
+<meta property="og:description" content="Curated colour palettes and source-matching functions for energy-related data visualisation. Palettes are specified as YAML files describing a hierarchy of energy carriers and technologies, alongside variants approximating the colour conventions of energy publications from the EIA, EPA, IPCC and Our World in Data and of the PyPSA-Eur models plotting configuration, and continuous scales extracted from the Global Wind Atlas and Global Solar Atlas poster maps. Multi-stage matching resolves the messy source labels found in real datasets to the canonical hierarchy, and ggplot2' scale functions apply the result to fuel-mix charts and other energy sector graphics. Each palette carries its own provenance and licence terms. Users can supply their own palette files.">
 <meta property="og:image" content="https://optimal2050.github.io/energypal/logo.png">
 </head>
 <body>
@@ -79,11 +79,13 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="energypal-">energypal <a class="anchor" aria-label="anchor" href="#energypal-"></a>
+<img src="logo.png" class="logo" alt=""><h1 id="energypal-">energypal 
+<a class="anchor" aria-label="anchor" href="#energypal-"></a>
 </h1>
 </div>
 <!-- badges: start -->
 
+<p>Documentation: <a href="https://optimal2050.github.io/energypal/" class="uri">https://optimal2050.github.io/energypal/</a></p>
 <p>energypal provides colour palettes for energy data, following the conventions of published reports, and a matcher that resolves the labels of a dataset to palette entries. Each palette is a YAML file with its colours, labels, aliases, orderings and provenance.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>

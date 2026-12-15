@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# energypal <img src="man/figures/logo.png" align="right" height="139" alt="" />
+# energypal <a href="https://optimal2050.github.io/energypal/"><img src="man/figures/logo.png" align="right" height="139" alt="energypal website" /></a>
 
 <!-- badges: start -->
 
@@ -12,6 +12,8 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [![License: Apache
 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 <!-- badges: end -->
+
+Documentation: <https://optimal2050.github.io/energypal/>
 
 energypal provides colour palettes for energy data, following the
 conventions of published reports, and a matcher that resolves the labels
