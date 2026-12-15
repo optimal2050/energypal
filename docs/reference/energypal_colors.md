@@ -169,5 +169,6 @@ energypal_colors(c("Coal", "Wind", "Solar"), palette = "ipcc",
 
 # more vivid colours, the palette itself unchanged
 energypal_colors(c("Coal", "Natural Gas", "Wind"), adjust = list(chroma = 1.25))
-#> Error in energypal_colors(c("Coal", "Natural Gas", "Wind"), adjust = list(chroma = 1.25)): unused argument (adjust = list(chroma = 1.25))
+#>        Coal Natural Gas        Wind 
+#>   "#475563"   "#3182C1"   "#73D0F5" 
 ```

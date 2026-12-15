@@ -412,7 +412,7 @@ computes the shades of a single colour.
 ``` r
 
 energypal_gradient("#FFA500", n = 5)     # Solar
-#> [1] "#DD8500" "#EE9500" "#FFA500" "#FFB52C" "#FFC644"
+#> [1] "#D58904" "#EA9705" "#FFA500" "#FFBD6B" "#FFD3A0"
 energypal_gradient("#2C2C2C", n = 5)     # Coal
 #> [1] "#141414" "#202020" "#2C2C2C" "#393939" "#464646"
 ```

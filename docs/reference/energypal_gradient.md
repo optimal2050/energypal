@@ -65,7 +65,7 @@ share a carrier.
 ``` r
 # bright and dark colours both yield distinct shades
 energypal_gradient("#FFD700", n = 5)   # solar yellow
-#> [1] "#DCB400" "#ECC400" "#FDD500" "#FFE52E" "#FFF648"
+#> [1] "#D7B506" "#E9C507" "#FCD508" "#FFE88E" "#FFF9E0"
 energypal_gradient("#2C2C2C", n = 5)   # coal near-black
 #> [1] "#141414" "#202020" "#2C2C2C" "#393939" "#464646"
 

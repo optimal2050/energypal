@@ -59,13 +59,14 @@ whose `adjust` argument applies this to the colours they resolve.
 
 ``` r
 energypal_adjust(c(gas = "#4682B4", wind = "#87CEEB"), chroma = 1.25)
-#> Error in energypal_adjust(c(gas = "#4682B4", wind = "#87CEEB"), chroma = 1.25): could not find function "energypal_adjust"
+#>       gas      wind 
+#> "#3182C1" "#73D0F5" 
 
 # a colour at the gamut edge has little room to gain
 energypal_adjust("#FFD700", chroma = 1.25)
-#> Error in energypal_adjust("#FFD700", chroma = 1.25): could not find function "energypal_adjust"
+#> [1] "#FFD700"
 
 # darker and more muted
 energypal_adjust("#4682B4", chroma = 0.8, lightness = -0.05)
-#> Error in energypal_adjust("#4682B4", chroma = 0.8, lightness = -0.05): could not find function "energypal_adjust"
+#> [1] "#45739A"
 ```

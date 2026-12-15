@@ -181,7 +181,8 @@ length(energypal("carriers", include_groups = TRUE, include_subtypes = TRUE))
 
 # More vivid, the palette itself unchanged
 energypal("carriers", n = 4, adjust = list(chroma = 1.25))
-#> Error in energypal("carriers", n = 4, adjust = list(chroma = 1.25)): unused argument (adjust = list(chroma = 1.25))
+#> FossilCoal  FossilOil  FossilGas  Bioenergy 
+#>  "#475563"  "#8F4201"  "#3182C1"  "#038D0C" 
 
 # What is available
 energypal_info()$name
