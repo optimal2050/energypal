@@ -29,3 +29,4 @@
 ^cheatsheets$
 ^vignettes/articles$
 ^\.ruff_cache$
+^CRAN-SUBMISSION$
