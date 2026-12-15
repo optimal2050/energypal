@@ -1,6 +1,6 @@
 # Changelog
 
-## energypal (development version)
+## energypal 0.2.0
 
 - New
   [`energypal_adjust()`](https://optimal2050.github.io/energypal/reference/energypal_adjust.md)
