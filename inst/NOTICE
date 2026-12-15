@@ -22,7 +22,7 @@ citation, in `meta.attribution`. This file summarises them; the palette files
 are authoritative.
 
   carriers            energypal's own colours, following IEA World Energy
-  technologies        Outlook conventions. Not reproduced from any published
+  processes           Outlook conventions. Not reproduced from any published
                       figure. Taxonomy branches cite their classification
                       source individually as `_taxonomy_source`.
 
@@ -46,10 +46,6 @@ are authoritative.
 
   costs               energypal's own colours. Not reproduced from any
                       published figure.
-
-  combined            energypal's own colours: the carriers and technologies
-                      colours, with every entry beneath a carrier a shade of
-                      it.
 
   windatlas_speed     Approximated after the Global Wind Atlas.
                       CC BY 4.0 IGO - attribution required, and the GWA terms

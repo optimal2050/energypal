@@ -40,7 +40,7 @@ def __getattr__(name: str):
     raise AttributeError("module %r has no attribute %r" % (__name__, name))
 
 
-__version__ = "0.1.1.dev0"
+__version__ = "0.2.0"
 
 __all__ = [
     "COMPUTED_ORDERS", "MATCH_METHODS", "EnergypalError", "EnergypalWarning",

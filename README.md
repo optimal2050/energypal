@@ -7,8 +7,6 @@
 
 [![R-CMD-check](https://github.com/optimal2050/energypal/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/optimal2050/energypal/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/optimal2050/energypal/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/optimal2050/energypal/actions/workflows/pkgdown.yaml)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/energypal)](https://CRAN.R-project.org/package=energypal)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License: Apache

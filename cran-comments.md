@@ -13,15 +13,16 @@ New submission
 
 ## Test environments
 
-* local Windows 11, R 4.5.3
+* local Windows 11, R 4.6.2
 * GitHub Actions: ubuntu-latest (devel, release, oldrel-1), macOS-latest
   (release), windows-latest (release)
 
 ## Notes for the reviewer
 
 **Organisation names in palette names and titles.** Several palettes are named
-after the published source whose colour conventions they follow — `eia`, `epa`,
-`ipcc`, `owid`, `windatlas_speed`, `solaratlas_ghi`. This follows existing CRAN
+after the published source whose colour conventions they follow — `eia`,
+`epa_ghg`, `epa_generation`, `ipcc`, `owid`, `pypsa`, `windatlas_speed`,
+`solaratlas_ghi`, `solaratlas_pvout`. This follows existing CRAN
 practice (`ggthemes::theme_wsj`, `RColorBrewer`, `scico`).
 
 No endorsement is implied, and the package says so in three places: each
@@ -43,6 +44,8 @@ a citation:
 * Our World in Data — approximated from published charts, CC BY 4.0.
 * IPCC — approximated from a published figure; IPCC material may be reproduced
   with acknowledgement.
+* PyPSA-Eur — reproduced from the workflow's plotting configuration, published
+  under CC0 1.0.
 
 `inst/NOTICE` summarises all of this, as Apache 2.0 §4(d) provides for. It is
 under `inst/` rather than at the top level so as not to trip the

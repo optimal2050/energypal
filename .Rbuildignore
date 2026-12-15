@@ -28,3 +28,4 @@
 ^tools$
 ^cheatsheets$
 ^vignettes/articles$
+^\.ruff_cache$

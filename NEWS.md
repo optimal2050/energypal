@@ -1,4 +1,4 @@
-# energypal (development version)
+# energypal 0.2.0
 
 * New `energypal_adjust()` scales the chroma and shifts the lightness of
   colours, hue fixed, capped inside the sRGB gamut. `energypal()`,

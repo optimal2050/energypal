@@ -1,7 +1,7 @@
 Package: energypal
 Title: Energy-Focused Color Palettes for Data Visualization
-Version: 0.1.1.9001
-Date: 2026-12-11
+Version: 0.2.0
+Date: 2026-12-14
 URL: https://optimal2050.github.io/energypal/, https://github.com/optimal2050/energypal
 BugReports: https://github.com/optimal2050/energypal/issues
 Authors@R:
@@ -14,13 +14,16 @@ Description: Curated colour palettes and source-matching functions for
     energy-related data visualisation. Palettes are specified as YAML files
     describing a hierarchy of energy carriers and technologies, alongside
     variants approximating the colour conventions of energy publications from
-    the EIA, EPA, IPCC and Our World in Data, and continuous scales extracted
-    from the Global Wind Atlas and Global Solar Atlas poster maps. A multi-stage
-    matcher resolves the messy source labels found in real datasets to the
-    canonical hierarchy, and 'ggplot2' scale functions apply the result to
-    fuel-mix charts and other energy sector graphics. Each palette carries its
+    the EIA, EPA, IPCC and Our World in Data and of the PyPSA-Eur model's
+    plotting configuration, and continuous scales extracted from the Global
+    Wind Atlas and Global Solar Atlas poster maps. A multi-stage matcher
+    resolves the messy source labels found in real datasets to the canonical
+    hierarchy, and 'ggplot2' scale functions apply the result to fuel-mix
+    charts and other energy sector graphics. Each palette carries its
     own provenance and licence terms. Users can supply their own palette files.
 License: Apache License (== 2)
+Copyright: See file inst/NOTICE for the terms of the third-party palette
+    colours and the owid_energy_mix data.
 Depends:
     R (>= 4.0.0)
 Imports:
